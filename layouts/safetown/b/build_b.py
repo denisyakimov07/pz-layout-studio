@@ -190,10 +190,13 @@ def stall(p, side, theme, shops, r0, row):
     cx = W_X if side == "W" else E_X
     bx = 8010 if side == "W" else 8030
     mx = 8011 if side == "W" else 8029
+    # The E-facing canopy art covers its own square; the W-facing one (attachedE, hangs on the wall east of its
+    # square) is drawn one square further west. So the W canopy goes one square east of the counter to cover it.
+    awn_x = cx if side == "W" else cx + 1
     for i, n in enumerate(shops):
         y = r0 + i
         sid = SHOP_IDS[n]
-        p.put(cx, y, CANOPY[row][face], note="%s awning" % theme)
+        p.put(awn_x, y, CANOPY[row][face], note="%s awning over the counter" % theme)
         p.label(cx, y, "%d %s" % (n, C.SHOPS[n]), anchor="shop %d" % n, facing=face)
         lane_x = cx + 1 if side == "W" else cx - 1
         p.anchor(lane_x, y, "use shop %d %s" % (n, sid), "use")
@@ -209,9 +212,10 @@ def stall(p, side, theme, shops, r0, row):
 # of it (both are drawn over it); the middle column stays free (walk-in space).
 # W stalls (face E): sign on the back wall x 8010, seen straight on from the square; tall and wall-mounted goods on
 #   the stall's north partition (face S); only low goods under the sign.
-# E stalls (face W): seen from behind, and their back wall x 8031 is cut away while a player stands in the square,
-#   so the sign goes on the north partition (faces S) at x 8029-8030, clear of the awning on the counter square
-#   8028; goods stand against the back wall (face W) south of the sign.
+# E stalls (face W): the camera sees them from behind, so everything between the camera and the counters (the back
+#   column x 8030 and the middle column) stays low, waist height or less; the one tall item (mannequin) stands in
+#   the NE corner against the north partition, where it hides no counter. The sign goes on the north partition
+#   (faces S) at x 8029-8030: the back wall x 8031 is cut away while a player stands in the square.
 def goods_guns(p, bx, mx, r0):
     p.put(8010, r0, "location_shop_generic_01_110", note="Guns: gun rack on the north partition")
     p.put(8011, r0, "location_military_generic_01_68", note="Guns: silhouette target on the north partition")
@@ -238,23 +242,25 @@ def goods_hardware(p, bx, mx, r0):
 def goods_food(p, bx, mx, r0):
     p.cells(8029, r0, ["location_restaurant_generic_01_56", "location_restaurant_generic_01_57"],
             "Food sign: Cafe, on the north partition")
-    p.put(bx, r0, "location_shop_greenes_01_35", note="Food: wooden crate")
-    p.put(bx, r0 + 1, "location_shop_greenes_01_26", note="Food: produce crates")
-    p.put(bx, r0 + 2, "location_shop_greenes_01_30", note="Food: produce display")
+    p.put(bx, r0, "location_shop_greenes_01_26", note="Food (hero): produce display against the north partition")
+    p.put(bx, r0 + 1, "location_shop_greenes_01_35", note="Food: small crate")
+    p.put(bx, r0 + 1, "location_shop_greenes_01_37", note="Food: vegetable basket on the crate")
+    p.put(bx, r0 + 2, "carpentry_02_104", note="Food: crate")
 
 
 def goods_clothes(p, bx, mx, r0):
-    p.put(8029, r0, "lighting_outdoor_01_42", note="Clothes sign: neon Open, on the north partition")
-    p.put(bx, r0, "location_shop_mall_01_65", note="Clothes: mannequin")
-    p.cells(bx, r0 + 1, ["furniture_storage_02_21", "furniture_storage_02_20"], "Clothes: oak wardrobe")
+    p.put(8029, r0, "lighting_outdoor_01_42", note="Clothes sign: neon Open, high on the north partition")
+    p.put(bx, r0, "location_shop_mall_01_65", note="Clothes (hero): mannequin against the north partition")
+    p.put(bx, r0 + 1, "furniture_storage_01_44", note="Clothes: low chest of drawers")
+    p.put(bx, r0 + 2, "trashcontainers_01_26", note="Clothes: cardboard box")
 
 
 def goods_services(p, bx, mx, r0):
     p.cells(8029, r0, ["location_community_medical_01_80", "location_community_medical_01_81"],
             "Services sign: Blue Cross, on the north partition")
-    p.put(bx, r0, "location_business_machinery_01_43", note="Services: tyres")
-    p.put(bx, r0 + 1, "location_community_medical_01_38", note="Services: medical drawers")
-    p.put(bx, r0 + 2, "location_shop_generic_01_104", note="Services: magazine stand")
+    p.put(bx, r0, "location_business_machinery_01_43", note="Services (hero): stacked tyres")
+    p.put(bx, r0 + 1, "constructedobjects_01_45", note="Services: metal parts crate")
+    p.put(bx, r0 + 2, "location_business_machinery_01_41", note="Services: tyres")
 
 
 GOODS = {"Guns": goods_guns, "Gear": goods_gear, "Hardware": goods_hardware,
@@ -287,7 +293,8 @@ def market_square(p):
     # row ends: planters at the north ends, notice boards on the south partitions (face the HQ walk)
     for x in (8011, 8012, 8028, 8029):
         p.put(x, 11798, PLANTER2 if x in (8012, 8028) else PLANTER, note="planter, market row end")
-    p.cells(8029, 11810, NOTE_S, "notice board, on the south end of market row E (faces the HQ walk)")
+    p.cells(8029, 11810, BENCH["S"], "bench against the south end of market row E, faces the HQ walk")
+    p.put(8030, 11810, "location_business_office_generic_01_7", note="notice board, small, above the bench at the south end of market row E")
     p.cells(8010, 11810, BENCH["S"], "bench against the south end of market row W, faces the HQ walk")
     p.put(8012, 11811, BIN, note="bin, market row W south end")
     p.put(8028, 11811, BIN, note="bin, market row E south end")
