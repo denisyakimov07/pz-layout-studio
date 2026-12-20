@@ -8,8 +8,9 @@ each) facing it, and the HQ facade that closes the square. Then, one function ea
 mod's 4 corner towers on posts, the defended gate with two gate towers, guard posts and a low outside funnel), bar(),
 motor_pool() (carport + the incinerator's service yard), hq() (interior), clinic(), barracks(), caravan_rest(),
 workshop(), garden(). Every building has walls, doors, windows (glass, glaze()), a floor and a flat roof exactly over
-its walls. concept_rest() keeps only the ground, the lanes and the HQ's generator from the concept B schematic
+its walls. concept_rest() keeps only the ground and the lanes from the concept B schematic
 (layouts/safetown/concepts/build_concepts.py). clear_areas() lists what the old builders left in the new footprint.
+power() puts up four open-air generator pads; every light runs on them (vanilla power, see "Power and light" below).
 
 Two files are written:
 
@@ -20,6 +21,15 @@ Two files are written:
   lane, the terminal facing the HQ door, the incinerator), for renders only. Never apply it.
 
 Mod key points are in "mod_anchors" (dict), reach-check anchors in "anchors" (list, docs/layout.md).
+
+Power and light (vanilla mechanics, pzls/power.py): four yellow generators in the layout's "power" section, each on a
+concrete pad in the open air (no roof, deck or awning over it) with a low wire fence on its back sides and a fuel
+drum. A generator powers every square within 20 squares (straight line) and 3 levels, so the four cover the whole
+yard and every tower deck. The SafeTown mod (0.9.15+) builds the generators and the two campfires from "power",
+keeps the generators fuelled and running and the campfires burning. Every light is a vanilla lamp that takes generator
+power: Lamps on Pillars along the lanes, two flood lights at the gate, Antique wall lamps at the bar, clinic, barracks
+and HQ doors, the lit shop signs. No street lamp posts (their streetlight flag never takes generator power) and no
+mod-side fake lights.
 """
 import copy
 import os
@@ -48,11 +58,14 @@ LOGS = dict(N="walls_logs_1", W="walls_logs_0", NW="walls_logs_2", SE="walls_log
             doorN="walls_logs_11", doorW="walls_logs_10", winN="walls_logs_9", winW="walls_logs_8")
 C.KITS["logs"] = LOGS
 
-LAMP = "lighting_outdoor_01_3"                   # black antique street lamp, one type for the whole zone
+PILLAR = {"S": "carpentry_02_59", "N": "carpentry_02_60", "W": "carpentry_02_61", "E": "carpentry_02_62"}  # Lamp on Pillar
+FLOOD = {"E": "lighting_outdoor_01_48", "S": "lighting_outdoor_01_49", "W": "lighting_outdoor_01_50",
+         "N": "lighting_outdoor_01_51"}                                   # flood lights on a tripod
+WALL_LAMP = {"S": "lighting_outdoor_01_26", "E": "lighting_outdoor_01_27", "N": "lighting_outdoor_01_30",
+             "W": "lighting_outdoor_01_31"}                               # Antique outdoor wall lamp
 PLANTER = "vegetation_indoor_01_8"               # raised wooden plant bed
 PLANTER2 = "vegetation_indoor_01_16"             # the same bed, other plant
 BIN = "trashcontainers_01_21"                    # public garbage bin
-FIRE = "camping_01_6"                            # the SafeTown campfire tile
 NOTE_S = ["location_business_office_generic_01_38", "location_business_office_generic_01_39"]  # big cork, S
 BENCH = {  # Fancy Outdoors Bench, cells from SpriteGridPos
     "S": ["furniture_seating_outdoor_01_11", "furniture_seating_outdoor_01_10"],
@@ -104,6 +117,7 @@ LOCKER = (8020, 11815)                  # lockers terminal (concept B), faces N 
 INCINERATOR = (8038, 11785)
 SPAWNS = [(8020, 11804), (8018, 11804), (8022, 11804), (8020, 11806)]
 FIRE_AT = (8020, 11808)
+CARAVAN_FIRE = (8036, 11803)
 
 COL = dict(C.COL, street="#ffd24a", stall="#ff7a45", fire="#f97316")
 
@@ -113,7 +127,8 @@ class PlanB(C.Plan):
         super().__init__(*a, **k)
         self.reach = []          # reach-check anchors (docs/layout.md)
         self.preview = []        # mod-placed objects, preview file only
-        self.lights = []         # lamp squares -> proposed lights.points
+        self.power = {"generators": [], "campfires": []}   # the layout's "power" section (pzls/power.py)
+        self.lamps = []          # (kind, sprite, x, y, facing, note) of every light put up
 
     def anchor(self, x, y, name, role=None, z=0):
         a = {"x": x, "y": y, "z": z, "name": name}
@@ -121,9 +136,28 @@ class PlanB(C.Plan):
             a["role"] = role
         self.reach.append(a)
 
-    def lamp(self, x, y, note):
-        self.put(x, y, LAMP, note="lamp: " + note)
-        self.lights.append([x, y, 0])
+    def pillar(self, x, y, face, note):
+        """Lamp on Pillar (generator-powered, light radius 24), arm toward `face`."""
+        self.put(x, y, PILLAR[face], note="lamp on pillar, faces %s: %s" % (face, note), face=face)
+        self.lamps.append(("pillar", PILLAR[face], x, y, face, note))
+
+    def flood(self, x, y, face, note):
+        """Flood lights on a tripod (generator-powered, radius 24), lamps toward `face`."""
+        self.put(x, y, FLOOD[face], note="flood lights, face %s: %s" % (face, note), face=face)
+        self.lamps.append(("flood", FLOOD[face], x, y, face, note))
+
+    def wall_lamp(self, x, y, face, note):
+        """Antique outdoor wall lamp (generator-powered, radius 8) facing `face`: it hangs on the wall behind it
+        (faces E = on its square's west wall, faces N = on the north wall of the square south of it)."""
+        self.put(x, y, WALL_LAMP[face], note="wall lamp, faces %s: %s" % (face, note))
+        self.lamps.append(("wall lamp", WALL_LAMP[face], x, y, face, note))
+
+    def generator(self, x, y, face, note):
+        self.power["generators"].append({"x": x, "y": y, "z": 0, "facing": face, "item": "Base.Generator_Yellow",
+                                         "note": note})
+
+    def campfire(self, x, y, note):
+        self.power["campfires"].append({"x": x, "y": y, "z": 0, "note": note})
 
     def cells(self, x, y, names, note):
         """Multi-tile object, every cell at its SpriteGridPos offset."""
@@ -145,14 +179,14 @@ def gate_street(p):
     p.fill(8017, 11782, 8021, 11796, PAVE, note="gate street: carriageway (axis)")
     p.fill(8022, 11789, 8024, 11791, PAVE, note="driveway into the motor pool (3 wide)")
     p.fill(8014, 11786, 8014, 11796, BRICK, note="gate street: W sidewalk widened along the bar terrace")
-    # the gate itself (gate towers, guard posts, barriers) is in perimeter(); the gate lamps light the guard posts
-    p.lamp(8015, 11783, "gate W (guard post g1)")
-    p.lamp(8023, 11783, "gate E (guard post g2)")
+    # the gate itself (gate towers, guard posts, barriers) is in perimeter(); flood lights beside the guard posts
+    # light the gate lane and the approach outside
+    p.flood(8015, 11783, "N", "gate W (beside guard post g1)")
+    p.flood(8023, 11783, "N", "gate E (beside guard post g2)")
     p.cells(8011, 11782, NOTE_S, "arrival notice board on the palisade, W of the gate tower (faces the street)")
-    # street lamps, pairs every 5 squares
-    for y in (11787, 11792):
-        p.lamp(8015, y, "street W")
-        p.lamp(8023, y, "street E")
+    # one pair of lamps on the sidewalk edges, the square's corner lamps take over from y 11797
+    p.pillar(8015, 11787, "E", "gate street W")
+    p.pillar(8023, 11787, "W", "gate street E")
     for y in (11788, 11791):
         p.put(8015, y, PLANTER2, note="street planter, frames the bar terrace entrance")
     p.label(8019, 11781, "GATE (5, cars)", anchor="gate")
@@ -456,8 +490,8 @@ def goods_clothes(p, bx, mx, r0):
 
 
 def goods_services(p, bx, mx, r0):
-    p.cells(8029, r0, ["location_community_medical_01_80", "location_community_medical_01_81"],
-            "Services sign: Blue Cross, on the north partition")
+    # lit MEDICAL sign (the Blue Cross sign _80/_81 carries the streetlight flag: it never lights on generator power)
+    p.put(8029, r0, "location_community_medical_01_55", note="Services sign: lit MEDICAL, on the north partition")
     p.put(bx, r0, "location_business_machinery_01_43", note="Services (hero): stacked tyres")
     p.put(bx, r0 + 1, "constructedobjects_01_45", note="Services: metal parts crate")
     p.put(bx, r0 + 2, "location_business_machinery_01_41", note="Services: tyres")
@@ -484,10 +518,8 @@ def market_square(p):
     for row, ((tw, sw), (te, se), r0) in enumerate(zip(W_STALLS, E_STALLS, STALL_ROWS), start=1):
         stall(p, "W", tw, sw, r0, row)
         stall(p, "E", te, se, r0, row)
-    # niches between stalls: lamp at the front, bin at the back
+    # niches between stalls: a bin at the back (the square's corner lamps light the stalls)
     for y in (11802, 11806):
-        p.lamp(8012, y, "market row W niche")
-        p.lamp(8028, y, "market row E niche")
         p.put(8010, y, BIN, note="bin, market row W niche")
         p.put(8030, y, BIN, note="bin, market row E niche")
     # row ends: planters at the north ends, notice boards on the south partitions (face the HQ walk)
@@ -498,13 +530,13 @@ def market_square(p):
     p.cells(8010, 11810, BENCH["S"], "bench against the south end of market row W, faces the HQ walk")
     p.put(8012, 11811, BIN, note="bin, market row W south end")
     p.put(8028, 11811, BIN, note="bin, market row E south end")
-    # square corner lamps
-    for (x, y) in ((8013, 11797), (8027, 11797), (8013, 11811), (8027, 11811)):
-        p.lamp(x, y, "square corner")
-    # campfire court: fire on the axis, 8 benches facing it with gaps on the axes, planters at the corners
+    # square corner lamps, arms toward the square
+    for (x, y, face) in ((8013, 11797, "E"), (8027, 11797, "W"), (8013, 11811, "E"), (8027, 11811, "W")):
+        p.pillar(x, y, face, "square corner")
+    # campfire court: fire on the axis (power section: the mod keeps it burning), 8 benches facing it with gaps on
+    # the axes, planters at the corners
     fx, fy = FIRE_AT
-    p.put(fx, fy, FIRE, note="campfire")
-    p.lights.append([fx, fy, 0])
+    p.campfire(fx, fy, "fire court campfire (market square)")
     for x in (fx - 2, fx + 1):
         p.cells(x, fy - 3, BENCH["S"], "bench N of the fire, faces S")
         p.cells(x, fy + 3, BENCH["N"], "bench S of the fire, faces N")
@@ -566,6 +598,7 @@ def hq(p, store):
     p.cells(8019, 11812, FLAG, "HQ flag pole W of the door")
     p.cells(8021, 11812, FLAG, "HQ flag pole E of the door")
     p.put(8014, 11812, PLANTER, note="HQ planter W")
+    p.wall_lamp(8022, 11812, "N", "HQ front door, on the north facade E of the door")
     p.put(8026, 11812, PLANTER, note="HQ planter E")
     p.label(LOCKER[0], LOCKER[1], "LOCKERS terminal (mod)", anchor="locker", facing="N")
     p.mod(LOCKER[0], LOCKER[1], "security_01_2", "lockers terminal facing N (the mod places security_01_0, S)")
@@ -686,7 +719,7 @@ def bar(p):
     p.cells(8012, 11791, C.M["picnicS"], "terrace picnic table")
     p.put(8011, 11785, PLANTER2, note="terrace planter")
     p.put(8011, 11793, PLANTER, note="terrace planter")
-    p.lamp(8013, 11793, "bar terrace")
+    p.wall_lamp(x2 + 1, 11790, "E", "bar front door, on the east facade S of the door (lights the terrace)")
     # behind the kitchen door: bins
     p.put(7999, 11787, BIN, note="kitchen bin behind the bar")
     p.put(7999, 11788, "trashcontainers_01_26", note="cardboard box behind the bar")
@@ -747,7 +780,7 @@ def motor_pool(p):
         p.put(x, y, C.P["drum"], note="fuel corner: drum")
     p.put(8026, 11793, "location_business_machinery_01_50", note="tyres, stacked")
     p.put(8027, 11793, "location_business_machinery_01_48", note="tyre")
-    p.lamp(8034, 11789, "motor pool / service lane")
+    p.pillar(8034, 11789, "S", "motor pool apron, at the mouth of the service lane")
     # service yard 8036-8040 x 11784-11788
     sx1, sy1, sx2, sy2 = 8036, 11784, 8040, 11788
     p.put(sx1, sy1, CHAIN["NW"], layer="wall", note="service yard fence NW corner", edge="NW")
@@ -767,7 +800,6 @@ def motor_pool(p):
     p.label(8036, 11787, "workers home w1/w2", anchor="worker home")
     p.anchor(8036, 11787, "worker home")
     p.cells(8040, 11786, C.M["logsS"], "firewood for the incinerator")
-    p.put(8039, 11788, C.P["generatorS"], note="service yard generator")
     p.put(8040, 11784, C.P["drum"], note="incinerator fuel drum")
     p.put(8040, 11785, C.P["drum"], note="incinerator fuel drum")
     p.zone("Motor pool (3-bay carport)", 8025, 11784, 8040, 11793, COL["motor"])
@@ -793,6 +825,7 @@ def clinic(p):
     p.put(x2 + 1, 11798, DOOR["whiteW"], layer="wall", note="clinic door")
     roof(p, x1, y1, x2, y2, ROOF["clinic"], "clinic")
     p.put(x2 + 1, 11797, MED % 54, note="MEDICAL sign (lit) on the clinic's east facade")
+    p.wall_lamp(x2 + 1, 11799, "E", "clinic door, on the east facade S of the door")
     # ward
     for x in (8000, 8002, 8004):
         p.cells(x, 11795, [MED % 17, MED % 16], "ward: medical bed")
@@ -829,6 +862,7 @@ def barracks(p):
            windows=[("N", 8002), ("W", 11805), ("W", 11808), ("E", 11804), ("E", 11809), ("S", 8002), ("S", 8005)],
            note="barracks")
     p.put(x2 + 1, 11806, DOOR["metalW"], layer="wall", note="barracks door")
+    p.wall_lamp(x2 + 1, 11807, "E", "barracks door, on the east facade S of the door")
     roof(p, x1, y1, x2, y2, ROOF["barracks"], "barracks")
     for x in (8000, 8002, 8004):
         p.cells(x, 11803, BUNK_S, "bunk beds (N row)")
@@ -860,7 +894,7 @@ def caravan_rest(p):
     rows 11811-11812 (path to the workshop)."""
     G = C.G
     p.fill(8034, 11801, 8038, 11805, G["dirt"], note="caravan rest: campfire ring ground")
-    p.put(8036, 11803, C.P["campfire"], note="caravan rest campfire")
+    p.campfire(CARAVAN_FIRE[0], CARAVAN_FIRE[1], "caravan rest campfire")
     p.cells(8035, 11801, C.M["logsE"], "log seat N of the fire")
     p.cells(8036, 11805, C.M["logsE"], "log seat S of the fire")
     p.cells(8034, 11802, C.M["logsS"], "log seat W of the fire")
@@ -872,8 +906,7 @@ def caravan_rest(p):
     p.put(8036, 11796, "appliances_cooking_01_35", note="charcoal barbecue")
     p.put(8033, 11810, C.P["barrel"], note="rain collector barrel")
     p.put(8038, 11810, C.P["barrel"], note="rain collector barrel")
-    p.lamp(8037, 11799, "caravan rest N")
-    p.lamp(8038, 11807, "caravan rest S")
+    p.pillar(8037, 11799, "W", "caravan rest, toward the east alley")
     p.label(8036, 11800, "caravan rest")
     p.zone("Caravan rest (tents, campfire)", 8033, 11795, 8040, 11810, COL["rest"])
 
@@ -912,7 +945,7 @@ def workshop(p):
     p.put(8038, 11820, C.P["pallet"], note="pallet stock")
     p.put(8038, 11821, C.P["pallet"], note="pallet stock")
     p.put(8033, 11817, C.P["barrel"], note="rain collector barrel")
-    p.lamp(8039, 11817, "workshop")
+    p.pillar(8039, 11817, "W", "workshop deck")
     p.label(8036, 11816, "workshop")
     p.zone("Workshop (open shed + deck)", 8033, 11813, 8040, 11821, COL["workshop"])
 
@@ -946,8 +979,57 @@ def garden(p):
     p.put(8006, 11813, C.P["barrel"], note="rain collector barrel")
     p.put(8006, 11821, C.P["barrel"], note="rain collector barrel")
     p.put(8006, 11815, "carpentry_02_116", note="composter")
+    p.pillar(8007, 11815, "E", "west alley, beside the garden gate")
     p.label(8003, 11817, "garden")
     p.zone("Garden", 8000, 11813, 8006, 11821, COL["workshop"])
+
+
+# ================================================================================================ power
+PAD = "floors_exterior_street_01_1"              # concrete slab
+WIRE = dict(N="fencing_01_24", W="fencing_01_27", NW="fencing_01_28")   # low wire mesh fence (vaultable)
+FUEL = C.P["drum"]                               # crafted_01_24 metal drum
+
+
+def pad(p, n, x1, y1, x2, y2, gen, face, drum, north=(), west=(), note=""):
+    """Generator pad n: a concrete slab x1..x2, y1..y2 in the open air, a low wire fence on the edges listed (north =
+    x of the WallN pieces on row y1, west = (x, y) of WallW pieces; a square in both gets the corner piece), one fuel
+    drum, the generator (layout "power" section, the mod builds it) on `gen` facing `face`."""
+    p.fill(x1, y1, x2, y2, PAD, note="generator pad %d: concrete slab (%s)" % (n, note))
+    west = set(west)
+    for x in north:
+        if (x, y1) in west:
+            p.put(x, y1, WIRE["NW"], layer="wall", note="generator pad %d: wire fence corner" % n, edge="NW")
+        else:
+            p.wall_n(x, y1, WIRE["N"], 0, "generator pad %d: wire fence" % n)
+    for (x, y) in sorted(west):
+        if not (y == y1 and x in north):
+            p.wall_w(x, y, WIRE["W"], 0, "generator pad %d: wire fence" % n)
+    p.put(drum[0], drum[1], FUEL, note="generator pad %d: fuel drum" % n)
+    p.generator(gen[0], gen[1], face, "generator %d: %s" % (n, note))
+    p.label(gen[0], gen[1], "G%d" % n)
+
+
+def power(p):
+    """Four generator pads (vanilla yellow generators, kept running by the mod), chosen so that every square of the
+    yard and every tower deck is within 20 squares of one of them (at least 1.4 squares to spare: the gate tower E
+    deck, the SW tower deck and the gate lane are the tightest spots). Each pad is open air (pzls lint rule "power"),
+    its fences on the back sides (north / west, behind it from the camera), open toward the lane it is serviced from.
+
+    1 motor pool, against the apron's south fence W of the fuel corner, serviced from the walkway x 8038
+    2 behind the HQ, W end (no window over it), between the west alley and the HQ's back yard
+    3 in the alley between the bar and the clinic, open to the west alley (the alley's W half stays reachable from
+      the strip behind the bar)
+    4 on the workshop deck E of the shed, against the shed's east wall (its west side) with the fence on its north
+      side only: nothing of the pad stands on the guards' path x 8041 or on its edge, so the walk between the NE and
+      the SE towers along the east palisade stays open"""
+    pad(p, 1, 8035, 11792, 8037, 11793, (8036, 11792), "E", (8035, 11792),
+        north=(8035, 8036, 8037), west=((8035, 11792), (8035, 11793)), note="motor pool, by the fuel corner")
+    pad(p, 2, 8011, 11820, 8013, 11821, (8012, 11820), "S", (8011, 11820),
+        north=(8011, 8012), west=((8011, 11820), (8011, 11821)), note="behind the HQ")
+    pad(p, 3, 8005, 11793, 8007, 11794, (8006, 11793), "E", (8005, 11793),
+        west=((8005, 11793), (8005, 11794)), note="alley between the bar and the clinic")
+    pad(p, 4, 8039, 11813, 8040, 11815, (8040, 11814), "S", (8039, 11813),
+        north=(8039, 8040), note="workshop deck")
 
 
 # window panes: every window frame a room() put up gets a closable glass window (the bridge makes an IsoWindow of
@@ -976,9 +1058,6 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # HQ back yard: the HQ's generator and its fuel
-    p.obj(8020, 11821, "generatorS")
-    p.obj(8021, 11821, "drum")
     p.zone("Patrol loop", 7994, 11778, 8045, 11829, COL["patrol"])
 
 
@@ -1013,6 +1092,7 @@ def build(store):
     caravan_rest(p)
     workshop(p)
     garden(p)
+    power(p)
     glaze(p)
     shops = []
     for side, stalls in (("W", W_STALLS), ("E", E_STALLS)):
@@ -1027,7 +1107,8 @@ def build(store):
                 "WorkerHomeX": 8036, "WorkerHomeY": 11787, "WorkerHomeZ": 0,
                 "LockerX": LOCKER[0], "LockerY": LOCKER[1], "LockerZ": 0, "LockerFacing": "N",
                 "GuardCount": 6, "Towers": True, "PatrolCount": 4,
-                "live_shops": shops, "live_lights_points": p.lights}
+                "live_shops": shops}
+    p.d["power"] = p.power
     p.d["anchors"] = p.reach
     return p
 

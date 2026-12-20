@@ -150,11 +150,18 @@ def is_wall_mounted(props):
 
 
 def mount_side(name, props):
-    """Which wall a wall-mounted sprite needs, as the side of its own square it hangs on (N/S/E/W) or None."""
+    """Which wall a wall-mounted sprite needs, as the side of its own square it hangs on (N/S/E/W) or None.
+
+    A `MoveType = WallObject` with a Facing hangs opposite its Facing whatever its attached* flag says: vanilla
+    places wall objects by Facing only (ISMoveableSpriteProps:getWallForFacing: facing N -> the north wall of the
+    square south of it). Some tiles disagree, e.g. the outdoor wall lamps lighting_outdoor_01_28 / _30 face N but
+    carry attachedW; their art sits on the south edge."""
+    f = facing(name, props)
+    if f and props.get("MoveType") == "WallObject":
+        return OPP[f]
     for flag, side in (("attachedN", "N"), ("attachedW", "W"), ("attachedE", "E"), ("attachedS", "S")):
         if flag in props:
             return side
-    f = facing(name, props)
     if f:
         return OPP[f]           # faces S -> hangs on its north wall (getWallForFacing)
     return None

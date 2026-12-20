@@ -56,6 +56,7 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 | Commercial window wall `walls_commercial_02_*` | 1 WindowN, 0 WindowW | |
 | Tall fence `fencing_01_*` | 8, 9 WallN; 10, 11 WallW (TallHoppable) | blocks walking (climbable) |
 | Low wooden fence `walls_exterior_wooden_01_*` | 57 N, 56 W, 58 NW corner; 61 N, 60 W, 62 NW | vaultable (Hoppable) |
+| Low wire fence `fencing_01_*` | 24 N, 27 W, 28 NW corner | see-through, vaultable; generator pads |
 | Sandbags `carpentry_02_*` | 13 north edge, 12 west edge, 14 / 15 NW corner (both edges) | low, vaultable |
 | Military Barrier `fencing_01_*` | 96, 97, 100-103 (barricade), 98, 99 (empty) | free-standing, no facing |
 
@@ -63,9 +64,12 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 
 | object | sprites | notes |
 |---|---|---|
-| Lamp on Pillar `carpentry_02_*` | N 60 / E 62 / S 59 / W 61 | free-standing post lamp for paths and gates |
+| Lamp on Pillar `carpentry_02_*` | N 60 / E 62 / S 59 / W 61 | free-standing post lamp for paths and gates; generator-powered |
+| Flood lights `lighting_outdoor_01_*` | E 48 / S 49 / W 50 / N 51 | lamps on a tripod, radius 24: gates, yards; generator-powered |
+| Antique outdoor wall lamp `lighting_outdoor_01_*` | S 26 / E 27 / N 30 / W 31 (whole range 24-41) | wall object by Facing: S on the square's north wall, E on its west wall, N on the north wall of the square south of it, W on the west wall of the square east of it (`_28`/`_30` say attachedW but hang by Facing); radius 8 |
 | Pink Wall Lamp `lighting_indoor_01_*` | N 19 / E 16 / S 17 / W 18 | wall object (attached) |
-| Generator `appliances_misc_01_*` | Red: E 0 / S 1 / W 2 / N 3; Old: E 4 / S 5 / W 6 / N 7; Yellow: E 8 / S 9 / W 10 / N 11; Blue: S 12 / E 13 / N 14 / W 15 | |
+| Street light `lighting_outdoor_01_3` | - | `streetlight` flag: NEVER lit by a generator (lint `light` warns). Same flag on the Blue Cross sign `location_community_medical_01_80/81` |
+| Generator `appliances_misc_01_*` | Red: E 0 / S 1 / W 2 / N 3; Old: E 4 / S 5 / W 6 / N 7; Yellow: E 8 / S 9 / W 10 / N 11; Blue: S 12 / E 13 / N 14 / W 15 | NOT an entry: put it in `power.generators` (`item` + `facing`); the renderer picks the sprite |
 | Satellite Dish `appliances_com_01_*` | S 20 / E 21 | wall object: S on a north wall, E on a west wall |
 
 ## Flags and signs
@@ -83,7 +87,7 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 
 | object | sprites | notes |
 |---|---|---|
-| Campfire `camping_01_6` (also 4, 5) | no facing | the SafeTown campfire system uses `_6` |
+| Campfire `camping_01_*` | no facing | NOT an entry: put it in `power.campfires`. Vanilla sprites: 4 burning, 5 lit (the base under the fire; the renderer draws this one), 6 out |
 | Log Stack `camping_01_*` | 6 logs: E 24@+0,0 25@+1,0 (or 26/27); S 37@+0,0 36@+0,1 (or 39/38). 5 logs: E 28/29, 30/31, 40/41; S 33/32, 35/34, 43/42 | 2 cells each |
 
 ## Floors
@@ -93,3 +97,4 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 | `blends_street_01_86` | grey paving, used for the SafeTown yard |
 | `blends_natural_01_23` | grass base (SafeTown importer) |
 | `floors_exterior_street_01_0` .. | street / sidewalk tiles (check the sheet) |
+| `floors_exterior_street_01_1` | concrete slab: generator pads |

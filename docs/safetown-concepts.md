@@ -173,6 +173,8 @@ lead to the four quarters.
 - `GuardCount` 4 -> 6 to man g1 and g2.
 - Live config: `shops[].crate` = the 18 counter squares above; `lights.points` = the lamps;
   `workers.home` / `workers.incinerator` as above.
+  (The detailed layout B, `layouts/safetown/b/`, drops `lights.points`: its lamps are vanilla lamps powered by the
+  four generators of its `power` section, see [game-bridge.md](game-bridge.md).)
 
 **Migration** (one-time removal of objects the 0.9.11 builder placed):
 

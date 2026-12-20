@@ -41,6 +41,7 @@ entry / fill / zone / label / anchor per line, so diffs stay readable.
 | `labels[]` | no | text at a square's centre |
 | `anchors[]` | no | squares a player must be able to walk to: `x`, `y`, `z` (default 0), `name`, optional `role`. Checked by `lint.py` (rule `reach`), drawn as green triangles. See below |
 | `media[]` | no | extra mod `media/` folders whose `texturepacks/*.pack` and `*.tiles` are searched before the game's; relative to the layout file |
+| `power` | no | generators and lit campfires the mod creates and keeps running: see "Power section" below. Not objects: a generator or campfire sprite in `entries` / `fills` is a lint error |
 
 Rules the renderer applies:
 
@@ -68,4 +69,35 @@ all, from the border of `bounds`) through squares without solid objects, across 
 or down stairs. Every anchor must be reached and must not stand on a solid object. Put a gate anchor on the free
 square just OUTSIDE the gate, a `use` anchor on the square where the player stands, not on the counter itself.
 
-Python API: `pzls.layout.load / validate / expand / save`, `pzls.render.render(layout, SpriteStore(...))`.
+Power section (`power`, optional; layouts without it save exactly as before):
+
+```json
+"power": {
+  "generators": [
+    {"x": 8036, "y": 11792, "z": 0, "facing": "E", "item": "Base.Generator_Yellow", "note": "generator 1"}
+  ],
+  "campfires": [
+    {"x": 8020, "y": 11808, "z": 0, "note": "fire court"}
+  ]
+}
+```
+
+| key | meaning |
+|---|---|
+| `generators[]` | `x`, `y` (integers), `z` (default 0), `facing` `N/S/E/W` (default `S`), `item` (default `Base.Generator_Yellow`; also `Base.Generator`, `Base.Generator_Old`, `Base.Generator_Blue`), optional `note` |
+| `campfires[]` | `x`, `y`, `z` (default 0), optional `note` |
+
+A generator and a campfire never share a square. The renderer draws generators with the item's sprite for the
+facing (`appliances_misc_01_*`, Yellow: E 8 / S 9 / W 10 / N 11) and campfires as the lit `camping_01_5`. The game
+side (SafeTown 0.9.15+, [game-bridge.md](game-bridge.md)) builds them as real vanilla objects. Lint rules `power`
+and `light` check them ([lint.md](lint.md)). `render.py --power` draws the coverage: every square powered (yellow)
+or not (red), each generator's 20-square range, every light ringed.
+
+Vanilla generator rules used here: power reaches squares whose centre is within 20 squares of the generator's
+(straight line) and up to 3 levels up or down. The exhaust (carbon monoxide) only hurts when the generator square
+is not exterior, so a pad must be open air: no roof, floor, deck or awning above, not in a closed shed (fences are
+fine). Noise radius 20. Lamps with the `streetlight` flag (`lighting_outdoor_01_3` street posts, the Blue Cross
+sign `location_community_medical_01_80/81`) never take generator power.
+
+Python API: `pzls.layout.load / validate / expand / save`, `pzls.render.render(layout, SpriteStore(...))`,
+`pzls.power` (coverage helpers).

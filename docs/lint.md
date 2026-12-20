@@ -37,8 +37,20 @@ pieces).
 | `support` | an upper-level floor needs walls or posts on the level below: a floor region with none under it (error), many squares far from any support (warn), and per straight edge: overhangs the walls below by one tile, or stops one tile short of the wall (warn, with `x2 -> N` style fixes) | floors with z > 0, `Wall*` edges, `WallSE` posts |
 | `walls` | stray pieces connected to nothing, stubs (one edge past a corner, or a one-tile spur off a straight wall), 1-tile gaps in a wall run without a door frame (2-tile gaps = info), two different pieces on one edge, a corner built from N + W pieces where a corner piece exists, outer corners without a `WallSE` post | `WallN/W/NW/SE`, `Window*`, `DoorWall*`, `CornerNorthWall/CornerWestWall` |
 | `reach` | walks from the gate anchors through free squares, open edges and stairs: every anchor must be reachable and not stand on a solid object (error); walled-in pockets at ground level (warn from 4 squares); upper areas without stairs (info) | layout `anchors` (docs/layout.md), `solid*`, blocking edges, `stairsTN/TW` |
+| `power` | generators and campfires belong in the layout's `power` section, not in `entries` / `fills` (error, the fix prints the section entry); per `power` item: unknown generator item or facing, no floor under it above level 0, its square shared with a solid or placement-blocking object (error); a generator not in the open air: a floor, roof or rain-blocking tile above it on any higher level, a rain-blocking tile or an awning / canopy on its own square (error); a generator inside a closed walled area (walls, windows, door frames, doors; up to 400 squares; fences, low or tall, do not close it) (error) | `power` section, `CustomItem` / `CustomName`, `solidfloor`, `BlockRain`, `Wall*`/`Window*`/`Door*` edges |
+| `light` | a lamp with the `streetlight` flag (vanilla never powers it from a generator; the fix names Lamp on Pillar `carpentry_02_59..62` or flood light `lighting_outdoor_01_48..51`) (warn); any other light (`lightswitch`) with no generator within 20 squares and 3 levels, naming the nearest generator and its distance (warn) | `lightswitch`, `streetlight`, `power.generators` |
 | `bounds` | entries outside `bounds` (warn), fills reaching outside (info) | layout |
 | `sprite` | sprites with no texture in any pack (error, renders magenta); sprites not in the loaded `.tiles` (info: the linter cannot check them) | packs, `.tiles` |
+
+Wall objects (`MoveType = WallObject`) with a `Facing` hang opposite their facing even when their `attached*` flag
+says otherwise, as vanilla places them (`ISMoveableSpriteProps:getWallForFacing`). The outdoor wall lamps
+`lighting_outdoor_01_28` / `_30` face N but carry `attachedW` (and `_29` / `_31` the other way round): they hang on
+the north wall of the square south of them, like their art.
+
+Power and light follow the vanilla generator: power reaches a square whose centre is within 20 squares of the
+generator square's centre and within 3 levels; the generator's exhaust is harmless only when its square is
+exterior. `render.py --power` shows the same coverage on the picture (see [layout.md](layout.md), "Power
+section").
 
 Facing means the direction the object's front looks: a chair's sitter, a locker's doors. It was checked against the
 contact sheets (`catalog.py sheet carpentry_01`, `crafted_05`). Vanilla data has at least one error: the Crude Tall
@@ -47,10 +59,11 @@ Locker `crafted_05_18` / `_19` say Facing S / E but show their backs, so they fa
 
 ## Results on the demo layouts (this version)
 
-| layout | multitile | facing | wallmount | overlap | support | walls | reach | bounds | total (error / warn / info) |
-|---|---|---|---|---|---|---|---|---|---|
-| `safetown_plus.json` (0.9.12) | 33 E | 30 W | 3 E, 1 W, 2 I | 24 I | 8 W | 34 W, 5 I | 1 W, 6 I | - | 36 / 74 / 37 |
-| `outpostplus_original.json` | 33 E | 30 W | 3 E, 1 W, 2 I | 24 I | 8 W | 49 W, 5 I | 1 W, 6 I | 1 I | 36 / 89 / 38 |
+| layout | multitile | facing | wallmount | overlap | support | walls | reach | power | light | bounds | total (error / warn / info) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `safetown_plus.json` (0.9.12) | 33 E | 30 W | 3 E, 1 W, 2 I | 24 I | 8 W | 34 W, 5 I | 1 W, 6 I | 9 E | 9 W | - | 45 / 83 / 37 |
+| `outpostplus_original.json` | 33 E | 30 W | 3 E, 1 W, 2 I | 24 I | 8 W | 49 W, 5 I | 1 W, 6 I | 9 E | 9 W | 1 I | 45 / 98 / 38 |
+| `safetown/b/safetown_b.json` | - | - | - | - | - | 7 I | 6 I | - | - | - | 0 / 0 / 13 |
 
 Caught there: picnic tables placed as one quarter, the clinic bed without its head cell, flag poles placed as the
 top cell only, single cells of shop wardrobes / racks / display counters / shelves, tents with cell +0,3 where +1,3
@@ -60,7 +73,10 @@ air, the flag over a window, the HQ and clinic upper floors overhanging the wall
 the arcade roof one tile past its posts on the east and one tile short of the perimeter wall on the west, wall stubs
 at the HQ / clinic / perimeter corners and one-tile spurs on the perimeter, the clinic's 1-tile gap without a door
 frame. The original mod's `st_market_0` arcade posts are flagged as stray wall corners: that tile is defined as
-`WallNW`, so in game each post also blocks its north and west edges.
+`WallNW`, so in game each post also blocks its north and west edges. The `power` and `light` rules find the four
+decor generators and the campfire tiles placed as objects, and eight post lamps and the medical sign with no generator in
+range. The three concept layouts (`layouts/safetown/concepts/`) predate the `power` section and show the same
+`power` errors for their decor generators and campfires; layout B moved them into `power`.
 
 ## Known limits
 

@@ -93,7 +93,41 @@ def validate(d, source="layout"):
     if not isinstance(media, list) or not all(isinstance(m, str) for m in media):
         raise LayoutError(f"{source}: 'media' must be a list of folder paths")
     d["media"] = media
+    if d.get("power") is not None:
+        _power(d["power"], f"{source}: power")
     return d
+
+
+def _power(p, w):
+    """The `power` section (generators and campfires the game bridge builds itself, docs/layout.md)."""
+    from .power import DEFAULT_ITEM, FACINGS
+
+    if not isinstance(p, dict):
+        raise LayoutError(f"{w}: object expected")
+    taken = {}
+    for key in ("generators", "campfires"):
+        items = p.get(key) or []
+        if not isinstance(items, list):
+            raise LayoutError(f"{w}.{key}: list expected")
+        for i, g in enumerate(items):
+            ww = f"{w}.{key}[{i}]"
+            if not isinstance(g, dict):
+                raise LayoutError(f"{ww}: object expected")
+            for k in ("x", "y"):
+                g[k] = _int(g.get(k), f"{ww}.{k}")
+            g["z"] = _int(g.get("z", 0), f"{ww}.z")
+            if key == "generators":
+                g["facing"] = g.get("facing", "S")
+                if g["facing"] not in FACINGS:
+                    raise LayoutError(f"{ww}.facing must be one of {FACINGS}, got {g['facing']!r}")
+                g["item"] = g.get("item") or DEFAULT_ITEM
+                if not isinstance(g["item"], str):
+                    raise LayoutError(f"{ww}.item: item type string expected (e.g. {DEFAULT_ITEM})")
+            sq = (g["x"], g["y"], g["z"])
+            if sq in taken:
+                raise LayoutError(f"{ww}: square {sq[0]},{sq[1]},{sq[2]} already holds {taken[sq]}")
+            taken[sq] = f"{key}[{i}]"
+        p[key] = items
 
 
 def expand(d, bounds=None):
@@ -138,12 +172,25 @@ def _entry_json(e):
     return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
 
 
+def _power_json(p):
+    """The power section with one generator / campfire per line."""
+    parts = []
+    for k, v in p.items():
+        if isinstance(v, list) and v:
+            body = ",\n".join("      " + json.dumps(g, ensure_ascii=False, separators=(", ", ": ")) for g in v)
+            parts.append(f"    {json.dumps(k)}: [\n{body}\n    ]")
+        else:
+            parts.append(f"    {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}")
+    return '  "power": {\n' + ",\n".join(parts) + "\n  }"
+
+
 def dumps(d):
     """JSON text with one entry / zone / label per line (diff-friendly)."""
     head = {"format": FORMAT}
     head.update({k: v for k, v in d.items() if k not in ("entries", "zones", "labels", "anchors", "fills")})
     lines = ["{"]
-    items = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in head.items()]
+    items = [_power_json(v) if k == "power" and isinstance(v, dict) else
+             f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in head.items()]
     for key in ("zones", "labels", "anchors", "fills", "entries"):
         lst = d.get(key) or []
         if key == "anchors" and not lst:

@@ -2,10 +2,12 @@
 
     python render.py layouts/safetown_plus.json -o renders/plus.png [--bounds x1,y1,x2,y2] [--z all|N|=N|A-B]
                      [--grid 10] [--scale 0.5] [--margin 0] [--media DIR ...] [--no-zones] [--no-labels]
-                     [--at PX,PY]
+                     [--power] [--at PX,PY]
 
 --z N renders levels 0..N (like the game's cut-away), --z =N only level N.
 --at PX,PY prints the square under a pixel of the produced image (level 0) and exits after rendering.
+--power adds the generator coverage overlay: powered squares yellow, unpowered red, generator ranges outlined,
+lights ringed (yellow = powered, red cross = dark). The layout's `power` section is drawn in every render.
 Missing sprites are drawn as magenta placeholders and listed on stdout.
 """
 import argparse
@@ -42,13 +44,16 @@ def main(argv=None):
     ap.add_argument("--no-zones", action="store_true")
     ap.add_argument("--no-labels", action="store_true")
     ap.add_argument("--no-title", action="store_true")
+    ap.add_argument("--power", action="store_true",
+                    help="generator coverage overlay (powered squares yellow, unpowered red, lights ringed)")
     ap.add_argument("--at", help="PX,PY: print the square under this pixel of the output")
     a = ap.parse_args(argv)
 
     lay = L.load(a.layout)
     store = SpriteStore(media_dirs=lay["media"] + a.media)
     img, st = render(lay, store, bounds=a.bounds, z=a.z, grid=a.grid, scale=a.scale, zones=not a.no_zones,
-                     labels=not a.no_labels, title=not a.no_title, margin=a.margin, walls=a.walls)
+                     labels=not a.no_labels, title=not a.no_title, margin=a.margin, walls=a.walls,
+                     power=a.power)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     img.save(a.out, optimize=False)
     x1, y1, x2, y2 = st["bounds"]

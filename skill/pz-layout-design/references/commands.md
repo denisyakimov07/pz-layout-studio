@@ -27,6 +27,8 @@ python render.py layouts\x.json -o renders\hq.png --bounds 8057,11792,8083,11819
 python render.py layouts\x.json -o renders\hq_in.png --bounds 8057,11792,8083,11819 --z 0 --walls cut
 #   --z all | N (levels 0..N) | =N (only N) | A-B      --walls full | cut | ghost
 #   --at PX,PY prints the square under a pixel of the output     --no-zones --no-labels --no-title --margin N
+python render.py layouts\x.json -o renders\power.png --scale 0.28 --power
+#   generator coverage: yellow = powered, red = no power, 20-square range per generator, every light ringed
 ```
 
 ## Lint
@@ -39,7 +41,9 @@ python lint.py layouts\x.json --rules multitile,facing,wallmount --min-severity 
 python lint.py layouts\x.json --json renders\report.json
 ```
 
-Rules: `multitile facing wallmount overlap support walls reach bounds sprite` (docs/lint.md). Each finding prints
+Rules: `multitile facing wallmount overlap support walls reach power light bounds sprite` (docs/lint.md).
+`power`: generators / campfires only in the `power` section, generator pads in the open air and not in a closed
+shed; `light`: no `streetlight` posts, every lamp within 20 squares and 3 levels of a generator. Each finding prints
 `id severity rule x,y,z sprite: message` and a `fix:` line with the sprite and square to use.
 
 ## Layout JSON in one screen (docs/layout.md)
@@ -51,7 +55,9 @@ Rules: `multitile facing wallmount overlap support walls reach bounds sprite` (d
   "labels":  [{"x": 2, "y": 6, "text": "firearms"}],
   "anchors": [{"name": "gate", "x": 10, "y": -1, "role": "gate"}, {"name": "counter", "x": 3, "y": 6, "role": "use"}],
   "fills":   [{"x1": 0, "y1": 0, "x2": 40, "y2": 30, "z": 0, "sprite": "blends_street_01_86"}],
-  "entries": [{"x": 20, "y": 5, "z": 0, "sprite": "walls_garage_01_38", "note": "HQ NW corner"}]
+  "entries": [{"x": 20, "y": 5, "z": 0, "sprite": "walls_garage_01_38", "note": "HQ NW corner"}],
+  "power":   {"generators": [{"x": 30, "y": 20, "facing": "E", "item": "Base.Generator_Yellow"}],
+              "campfires": [{"x": 12, "y": 14}]}
 }
 ```
 

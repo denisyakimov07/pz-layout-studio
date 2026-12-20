@@ -53,17 +53,21 @@ WALL_MODES = {"full": None, "cut": (40, 0), "ghost": (40, 70)}
 
 
 def render(layout, store, bounds=None, z="all", grid=0, scale=0.5, zones=True, labels=True, title=True,
-           margin=0, walls="full"):
+           margin=0, walls="full", power=False):
     """Render a validated layout dict. Returns (PIL.Image RGB, stats dict).
 
     bounds: (x1, y1, x2, y2) inclusive squares or None (layout bounds, else the extent of the entries).
     walls: full (as in game), cut (walls cut to a 40 px stub, like the game's cut-away, to see inside rooms) or
     ghost (stub + the rest of the wall at low opacity).
+    The layout's `power` section (generators, lit campfires) is always drawn. power=True adds the coverage overlay:
+    squares a generator powers tinted yellow, unpowered squares red, each generator's range outlined, every light
+    ringed (yellow = powered, red cross = dark).
     """
     cut = WALL_MODES[walls]
     from PIL import Image, ImageDraw
 
     from .layout import expand
+    from .power import power_entries
 
     t0 = time.perf_counter()
     zlo, zhi = parse_z(z)
@@ -79,7 +83,7 @@ def render(layout, store, bounds=None, z="all", grid=0, scale=0.5, zones=True, l
                       max(p[1] for p in pts)) if pts else (0, 0, 9, 9)
     x1, y1, x2, y2 = bounds
     x1, y1, x2, y2 = x1 - margin, y1 - margin, x2 + margin, y2 + margin
-    entries = [e for e in expand(layout, (x1, y1, x2, y2))
+    entries = [e for e in expand(layout, (x1, y1, x2, y2)) + power_entries(layout, store.tiledefs)
                if zlo <= e.get("z", 0) <= zhi and x1 <= e["x"] <= x2 and y1 <= e["y"] <= y2]
     # one floor per square: the last floor listed wins (fills first, then entries)
     layers = [entry_layer(e, store.tiledefs) for e in entries]
@@ -140,6 +144,8 @@ def render(layout, store, bounds=None, z="all", grid=0, scale=0.5, zones=True, l
     small = _font(max(9, int(20 * scale)))
     if grid:
         _grid(od, px, x1, y1, x2, y2, grid, scale, small)
+    if power:
+        _power_overlay(od, px, layout, entries, layers, store, (x1, y1, x2, y2), zlo, zhi, scale, font)
     if zones:
         for zi, zn in enumerate(layout.get("zones") or []):
             if zn["x2"] < x1 or zn["x1"] > x2 or zn["y2"] < y1 or zn["y1"] > y2:
@@ -174,6 +180,8 @@ def render(layout, store, bounds=None, z="all", grid=0, scale=0.5, zones=True, l
         name = layout.get("name") or "layout"
         txt = (f"{name} | squares {x1},{y1}..{x2},{y2} | z {zlo}..{min(zhi, zmax)} | scale {scale} | "
                f"{drawn} drawn, {sum(missing.values())} missing")
+        if power:
+            txt += " | power: yellow = powered, red = no power, ring = light"
         d2.text((6, max(1, title_h // 2 - int(14 * scale) - 2)), txt, fill=(235, 235, 235),
                 font=_font(max(11, int(26 * scale))))
     stats = {
@@ -191,6 +199,54 @@ def pixel_to_square(px_, py_, stats, z=0):
     sy = (py_ - o["title_h"]) / o["scale"] + o["top"]
     wx, wy = iso.to_world(sx, sy, z)
     return math.floor(wx), math.floor(wy)
+
+
+POWER_ON = (255, 214, 40, 70)       # square powered by a generator
+POWER_OFF = (235, 40, 40, 60)       # square without power
+POWER_RANGE = (255, 160, 0, 235)
+LIGHT_ON = (255, 235, 70, 255)
+LIGHT_OFF = (255, 45, 45, 255)
+
+
+def _power_overlay(od, px, layout, entries, layers, store, bounds, zlo, zhi, scale, font):
+    """Coverage overlay (render(power=True)): every square of level 0 in the bounds and every drawn upper floor
+    tinted by whether a generator powers it, each generator's range outlined with its number and facing, every
+    light ringed: yellow = gets power, red with a cross = dark (no generator in range, or a street light)."""
+    from .power import GEN_RANGE, is_powered_light, is_streetlight, powered_by, section
+
+    gens, _ = section(layout)
+    x1, y1, x2, y2 = bounds
+    squares = [(x, y, 0) for y in range(y1, y2 + 1) for x in range(x1, x2 + 1)] if zlo <= 0 <= zhi else []
+    squares += sorted({(e["x"], e["y"], e.get("z", 0)) for e, lay in zip(entries, layers)
+                       if lay == "floor" and e.get("z", 0) > 0})
+    for (x, y, z) in squares:
+        pts = [px(*p) for p in iso.diamond(x, y, z)]
+        od.polygon(pts, fill=POWER_ON if powered_by(gens, x, y, z) else POWER_OFF)
+    lw = max(1, int(4 * scale))
+    for i, g in enumerate(gens):
+        if not zlo <= g["z"] <= zhi:
+            continue
+        ring = [px(*iso.to_screen(g["x"] + 0.5 + GEN_RANGE * math.cos(t), g["y"] + 0.5 + GEN_RANGE * math.sin(t),
+                                  g["z"])) for t in (2 * math.pi * k / 120 for k in range(121))]
+        od.line(ring, fill=POWER_RANGE, width=lw)
+        c = px(*iso.to_screen(g["x"] + 0.5, g["y"] + 0.5, g["z"]))
+        r = max(5, int(18 * scale))
+        od.ellipse((c[0] - r, c[1] - r / 2, c[0] + r, c[1] + r / 2), outline=POWER_RANGE, width=lw)
+        _text(od, (c[0] + r + 2, c[1] - r), f"G{i + 1} {g['facing']}", font, POWER_RANGE[:3])
+    for e, lay in zip(entries, layers):
+        props = store.tiledefs.get(e["sprite"]) if store.tiledefs else {}
+        street = is_streetlight(props)
+        if not (street or is_powered_light(props)):
+            continue
+        z = e.get("z", 0)
+        c = px(*iso.to_screen(e["x"] + 0.5, e["y"] + 0.5, z))
+        r = max(5, int(16 * scale))
+        lit = not street and powered_by(gens, e["x"], e["y"], z)
+        col = LIGHT_ON if lit else LIGHT_OFF
+        od.ellipse((c[0] - r, c[1] - r / 2, c[0] + r, c[1] + r / 2), outline=col, width=lw + 1)
+        if not lit:
+            od.line([(c[0] - r, c[1] - r / 2), (c[0] + r, c[1] + r / 2)], fill=col, width=lw + 1)
+            od.line([(c[0] - r, c[1] + r / 2), (c[0] + r, c[1] - r / 2)], fill=col, width=lw + 1)
 
 
 def _color(c):
