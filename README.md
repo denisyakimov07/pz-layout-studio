@@ -140,7 +140,9 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   (four crop rows, a scarecrow, rain barrels, a composter). Every window frame gets a glass window, so no building
   has open holes.
   Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
-  new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
+  new footprint (one rect per purpose, each with a note): the classic rects reach the outer faces of the old corner
+  towers (x 8042, y 11824), and a level-1 rect with `"floors": true` (SafeTown 0.9.14+) removes the old untagged
+  plank floor (`ceilings_01_0`) over the 0.9.11 outpost. The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
   rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the

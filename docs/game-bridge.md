@@ -16,9 +16,13 @@ container). Name: letters, digits, `_ - .`, at most 64 characters. Create the `l
   properties, same rule as `pzls/tiledefs.py layer_of`).
 - `fills[]`: rect + `sprite`, `z`, `layer` (default `floor`), `skip[]` holes; expanded before the entries, the last
   floor of a square wins.
-- `clear[]` (bridge-only extension, ignored by the studio): `{x1, y1, x2, y2, z, natural, classic}` rects whose
-  untagged objects are removed before placing. Natural ground / vegetation only with `"natural": true` (or top-level
-  `"clearNatural": true`), SafeTown's classic walls / towers / yard pieces only with `"classic": true`.
+- `clear[]` (bridge-only extension, ignored by the studio): `{x1, y1, x2, y2, z, natural, classic, floors}` rects
+  whose untagged objects are removed before placing. Natural ground / vegetation only with `"natural": true` (or
+  top-level `"clearNatural": true`), SafeTown's classic walls / towers / yard pieces only with `"classic": true`.
+  A clear keeps every floor, except `"floors": true` (SafeTown 0.9.14+, older versions ignore the key): on levels
+  above 0 it also removes untagged floors, only where nothing but this layout's own objects stays on the square
+  (never level 0, never a floor of a layout or of SafeTown). Every rect covering a square runs, in list order, and
+  each counts its own skips in the status reasons, so put the classic rects before broad natural ones.
 - Ignored: `bounds`, `zones`, `labels`, `anchors`, `media`, `note`, `north` and any other key. A validation error
   rejects the whole file (the admin gets the first error, the server log has the rest).
 
