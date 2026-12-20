@@ -117,11 +117,16 @@ docs/safetown-concepts.md  SafeTown redesign: zoning concepts A/B/C compared, mo
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
+layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge) + safetown_b_preview.json (adds the
+                            mod's own counters / terminal / incinerator, render only): concept B, zone 1 in detail
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
 ```
 
 ## Roadmap
 
+- **SafeTown B**: zone 1 (gate street, market square with the campfire, the 6 market stalls, HQ facade) is detailed
+  in `layouts/safetown/b/build_b.py`; the rest of the compound is still the concept B schematic. Design rules for
+  the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)
