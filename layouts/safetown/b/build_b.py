@@ -151,8 +151,8 @@ def gate_street(p):
     for y in (11787, 11792):
         p.lamp(8015, y, "street W")
         p.lamp(8023, y, "street E")
-    for y in (11789, 11790):
-        p.put(8015, y, PLANTER2, note="street planter")
+    for y in (11788, 11791):
+        p.put(8015, y, PLANTER2, note="street planter, frames the bar terrace entrance")
     p.label(8019, 11781, "GATE (5, cars)", anchor="gate")
     p.label(8016, 11783, "g1", anchor="guard g1")
     p.label(8022, 11783, "g2", anchor="guard g2")
@@ -533,6 +533,91 @@ def hq(p, store):
     p.zone("HQ facade", 8013, 11812, 8027, 11813, COL["hq"])
 
 
+# ================================================================================================ bar
+WOOD_RED = C.KITS["wood_red"]
+FENCE = C.KITS["fence"]                                 # low wooden fence (vaultable)
+ROOF = {"bar": "roofs_01_54", "clinic": "roofs_01_22", "barracks": "roofs_05_22", "hq": "roofs_02_22",
+        "carport": "roofs_02_54", "shed": "roofs_03_22"}   # flat roof tiles (level 1), one colour per building
+FLOOR = {"bar": "floors_interior_tilesandwood_01_46", "kitchen": "floors_interior_tilesandwood_01_0"}
+DOOR = {"darkW": "fixtures_doors_01_8", "darkN": "fixtures_doors_01_9", "brownW": "fixtures_doors_01_4",
+        "brownN": "fixtures_doors_01_5", "whiteW": "fixtures_doors_01_44", "whiteN": "fixtures_doors_01_45",
+        "metalW": "fixtures_doors_01_52", "metalN": "fixtures_doors_01_53"}
+
+
+def roof(p, x1, y1, x2, y2, sprite, note):
+    """Flat roof on level 1 exactly over the walls of a room x1..x2, y1..y2 (no overhang, no short edge)."""
+    p.fill(x1, y1, x2, y2, sprite, z=1, note=note + " roof")
+
+
+def bar(p):
+    """Bar "Last Stop" 8000-8010 x 11785-11792 (red wood walls, flat roof) and its terrace 8011-8013 x 11785-11793 on
+    the gate street. Inside, north to south: kitchen corner (NW) + back bar along the north wall, the bar counter on
+    row 11787 with 7 stools, the aisle from the front door (E, y 11789), two booths along the south wall (W half),
+    the pool table (E half) and a high table by the door. Back door W (kitchen, y 11786); piano in the NE nook."""
+    x1, y1, x2, y2 = 8000, 11785, 8010, 11792
+    p.room(x1, y1, x2, y2, "wood_red", floor=FLOOR["bar"], doors=[("E", 11789), ("W", 11786)],
+           windows=[("S", 8001), ("S", 8004), ("S", 8007), ("E", 11787), ("E", 11791), ("W", 11790)], note="bar")
+    p.fill(8000, 11785, 8003, 11786, FLOOR["kitchen"], note="bar kitchen floor (tiles)")
+    p.put(x2 + 1, 11789, DOOR["darkW"], layer="wall", note="bar front door")
+    p.put(x1, 11786, DOOR["brownW"], layer="wall", note="bar back door (kitchen)")
+    roof(p, x1, y1, x2, y2, ROOF["bar"], "bar")
+    # kitchen corner on the north wall, faces S
+    p.put(8000, 11785, "appliances_refrigeration_01_8", note="kitchen: steel fridge")
+    p.put(8001, 11785, "appliances_cooking_01_21", note="kitchen: industrial stove")
+    p.put(8002, 11785, "fixtures_counters_01_37", note="kitchen: steel counter")
+    p.put(8002, 11785, "fixtures_sinks_01_5", note="kitchen: sink on the counter")
+    p.put(8003, 11785, "fixtures_counters_01_37", note="kitchen: steel counter")
+    p.put(8003, 11785, "appliances_cooking_01_56", note="kitchen: coffee machine on the counter")
+    # back bar (shelves) and the drinks fridge on the north wall
+    for i, n in enumerate((29, 30, 30, 31)):
+        p.put(8004 + i, 11785, "location_restaurant_bar_01_%d" % n, note="back bar", face="S")
+    p.put(8008, 11785, "appliances_refrigeration_01_22", note="drinks fridge (glass door)")
+    # bar counter row 11787, x 8000-8007, faces S; the gap at x 8008 lets the barman out; taps on top; stools S
+    for x in range(8000, 8008):
+        p.put(x, 11787, "location_restaurant_bar_01_5", note="bar counter", face="S")
+    for x in (8004, 8006):
+        p.put(x, 11787, "location_restaurant_bar_01_35", note="beer tap on the bar counter")
+    for x in range(8001, 8008):
+        p.put(x, 11788, "location_restaurant_bar_01_26", note="bar stool")
+    # NE nook: western piano against the north wall; jukebox at the W end of the aisle
+    p.cells(8009, 11785, ["recreational_01_8", "recreational_01_9"], "western piano")
+    p.put(8000, 11789, "recreational_01_0", note="jukebox, faces E down the aisle")
+    # two booths (W half): booth S, table, booth N, against the south wall
+    for bx in (8000, 8003):
+        p.cells(bx, 11790, ["location_restaurant_bar_01_14", "location_restaurant_bar_01_15"], "booth seat, faces S")
+        p.cells(bx, 11791, ["furniture_tables_high_01_0", "furniture_tables_high_01_1"], "booth table (dark oak)")
+        p.cells(bx, 11792, ["location_restaurant_bar_01_8", "location_restaurant_bar_01_9"], "booth seat, faces N")
+    # pool table (E half), cue stand on the south wall; a high table with two chairs by the front door
+    p.cells(8007, 11791, ["recreational_01_2", "recreational_01_3"], "pool table")
+    p.put(8008, 11792, "recreational_01_47", note="pool cue stand on the south wall")
+    p.put(8010, 11791, "furniture_tables_high_01_6", note="high table by the front door")
+    p.put(8010, 11790, "furniture_seating_indoor_02_0", note="chair, faces S (table)", face="S")
+    p.put(8010, 11792, "furniture_seating_indoor_02_2", note="chair, faces N (table)", face="N")
+    # front: neon OPEN on the east facade (between the window and the door), the terrace
+    p.put(x2 + 1, 11788, "lighting_outdoor_01_43", note="neon OPEN sign on the bar's east facade")
+    p.fill(8011, 11785, 8013, 11793, DECK, note="bar terrace deck")
+    for x in range(8011, 8014):
+        p.wall_n(x, 11785, FENCE["N"], 0, "terrace fence N")
+        p.wall_n(x, 11794, FENCE["N"], 0, "terrace fence S")
+    for y in range(11785, 11794):
+        if y not in (11789, 11790):
+            p.wall_w(8014, y, FENCE["W"], 0, "terrace fence E (gap = entrance from the street)")
+    p.put(8014, 11794, FENCE["SE"], layer="wall", note="terrace fence corner post", edge="SE")
+    p.cells(8012, 11786, C.M["picnicS"], "terrace picnic table")
+    p.cells(8012, 11791, C.M["picnicS"], "terrace picnic table")
+    p.put(8011, 11785, PLANTER2, note="terrace planter")
+    p.put(8011, 11793, PLANTER, note="terrace planter")
+    p.lamp(8013, 11793, "bar terrace")
+    # behind the kitchen door: bins
+    p.put(7999, 11787, BIN, note="kitchen bin behind the bar")
+    p.put(7999, 11788, "trashcontainers_01_26", note="cardboard box behind the bar")
+    p.label(8005, 11789, "BAR Last Stop")
+    p.label(8012, 11789, "terrace")
+    p.anchor(8010, 11789, "bar front door (inside)", "use")
+    p.anchor(8001, 11786, "bar kitchen", "use")
+    p.zone("Bar Last Stop + terrace", 8000, 11785, 8013, 11794, COL["bar"])
+
+
 # ================================================================================================ the rest
 def concept_rest(p, store):
     """Concept B outside zone 1, as in build_concepts.concept_b (same coordinates), minus what zone 1 replaces."""
@@ -542,20 +627,6 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # NW: bar "Last Stop" with a terrace on the gate street
-    p.room(8000, 11785, 8010, 11792, "wood_red", floor=G["deck"], doors=[("E", 11789)],
-           windows=[("N", 8003), ("N", 8007), ("S", 8002), ("S", 8008), ("W", 11788)], note="bar")
-    for i, s_ in enumerate((C.BAR["backL"], C.BAR["back"], C.BAR["back"], C.BAR["backR"])):
-        p.put(8002 + i, 11785, s_, note="back bar", face="S")
-    for i in range(4):
-        p.put(8002 + i, 11787, C.BAR["counterS"], note="bar counter", face="S")
-        p.obj(8002 + i, 11788, "stoolS")
-    p.obj(8009, 11785, "jukeboxS")
-    for x in (8002, 8005, 8008):
-        p.obj(x, 11791, "roundtable")
-    p.fill(8011, 11785, 8014, 11794, G["deck"], note="bar terrace")
-    p.multi(8012, 11786, "picnicS", store=store)
-    p.multi(8012, 11790, "picnicS", store=store)
     # NE: motor pool + service corner with the incinerator
     p.fill(8025, 11784, 8039, 11793, G["gravel"], note="motor pool")
     for x in range(8024, 8040):
@@ -607,7 +678,6 @@ def concept_rest(p, store):
     p.obj(8040, 11817, "pallet")
     p.obj(8040, 11818, "pallet")
     p.obj(8034, 11820, "barrel")
-    p.zone("Bar Last Stop + terrace", 8000, 11785, 8014, 11794, COL["bar"])
     p.zone("Motor pool", 8024, 11784, 8039, 11793, COL["motor"])
     p.zone("Service corner", 8035, 11784, 8039, 11788, COL["service"])
     p.zone("Clinic", 8000, 11795, 8006, 11800, COL["clinic"])
@@ -639,6 +709,7 @@ def build(store):
     concept_rest(p, store)
     perimeter(p)
     gate_street(p)
+    bar(p)
     market_square(p)
     hq(p, store)
     shops = []

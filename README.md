@@ -127,9 +127,11 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
 
 - **SafeTown B** (`layouts/safetown/b/build_b.py`), detailed so far: the gate street, the market square with the
   campfire, the 6 market stalls, the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
-  reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, concrete
-  blocks, barrier baskets, razor wire). Still the concept B schematic: the bar, the motor pool, the HQ interior, the
-  clinic, the barracks, the caravan rest, the garden, the workshop. `clear[]` lists what the old builders left in the
+  reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, a low funnel
+  of concrete blocks and sandbag bays on the road edge, razor wire, barrier baskets); the bar "Last Stop" (kitchen
+  corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace. Still the concept B
+  schematic: the motor pool, the HQ interior, the clinic, the barracks, the caravan rest, the garden, the workshop.
+  Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
   new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
   rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
