@@ -299,30 +299,50 @@ def clear_areas(p):
     """clear[] for the game bridge (docs/game-bridge.md): what the old builders left inside the new footprint. Each
     rect says what it is for. The bridge never removes containers holding items, Shops and Traders store links, the
     locker terminal, the incinerator, fire, players / NPCs / vehicles / world items, or other layouts' objects, so
-    no rect relies on clearing those (the old linked shop crates and the old terminal / incinerator are mod-side)."""
-    def rect(x1, y1, x2, y2, note, z=0, natural=False, classic=False):
+    no rect relies on clearing those (the old linked shop crates and the old terminal / incinerator are mod-side).
+    No classic rect covers the live locker terminal or the incinerator square.
+
+    Order: the bridge runs every rect that covers a square, in list order, and counts a skip per rect. The classic
+    rects come first, so an old piece is gone before the fence / natural rects see it, and the status reason
+    "SafeTown object (clear needs classic)" counts only pieces that really stay (the first apply on 2026-12-20
+    reported 266 there: mostly the per-rect count of pieces the classic rects removed a moment later).
+
+    The classic rects reach one square past the old 40x40 walls (x 8042, y 11824, level-1 row 11783): the 0.9.11
+    towers stood on 3x3 posts outside the wall corners, and their outer faces (12 metal walls on level 0, 16 railings
+    on level 1, one wall on the north edge of the SE catwalk stairs foot 8040,11824) survived the first apply.
+
+    The level-1 plank floor (untagged ceilings_01_0, 1362 squares over the old 40x40 outpost on 2026-12-20) needs
+    "floors": true, which only SafeTown 0.9.14+ reads; older bridges ignore the key and clear nothing there."""
+    def rect(x1, y1, x2, y2, note, z=0, natural=False, classic=False, floors=False):
         r = {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "z": z, "note": note}
         if natural:
             r["natural"] = True
         if classic:
             r["classic"] = True
+        if floors:
+            r["floors"] = True
         p.d.setdefault("clear", []).append(r)
-    rect(7996, 11782, 8043, 11782,
-         "farm wire fence (untagged fencing_01_21 / _17) on row 11782 under the new north palisade and tower feet")
-    rect(7988, 11780, 8052, 11835,
-         "natural only: corn rows, the tree patch at 7993-7997 x 11780-11787, bushes and tall grass under the new "
-         "palisade, the towers, the yard strips the 0.9.11 builder never cleared and the kill zone round the walls "
-         "(the area the renders draw without crops); floors stay", natural=True)
-    rect(7998, 11780, 8041, 11785,
-         "classic 0.9.11 outpost, north: metal N wall (row 11782), gate posts, NW / NE tower supports and stairs "
-         "(x 8000 / 8039, y 11783-11785), the sandbag chicane at 8016-8017 / 8021-8022 x 11780", classic=True)
+    ix, iy = INCINERATOR
+    rect(7998, 11780, 8042, iy - 1,
+         "classic 0.9.11 outpost, north: metal N wall (row 11782), gate posts, NW / NE tower supports and their outer "
+         "faces (column 8042), stairs (x 8000 / 8039, y 11783-11784), the sandbag chicane at 8016-8017 / 8021-8022 x "
+         "11780", classic=True)
+    rect(7998, iy, ix - 1, iy, "classic 0.9.11 outpost, north: NW / NE stairs feet on row %d (west of the "
+         "incinerator)" % iy, classic=True)
+    rect(ix + 1, iy, 8042, iy, "classic 0.9.11 outpost, north: row %d east of the incinerator" % iy, classic=True)
     rect(8000, 11786, 8000, 11821, "classic 0.9.11 outpost: metal W wall (column 8000)", classic=True)
     rect(8040, 11786, 8040, 11821, "classic 0.9.11 outpost: metal E wall (column 8040)", classic=True)
-    rect(7998, 11821, 8041, 11823,
-         "classic 0.9.11 outpost, south: metal S wall (row 11822), SW / SE tower supports, SW stairs "
+    rect(7998, 11821, 8042, 11824,
+         "classic 0.9.11 outpost, south: metal S wall (row 11822), SW / SE tower supports and their outer faces "
+         "(column 8042, row 11824: one on the north edge of the SE catwalk stairs foot 8040,11824), SW stairs "
          "(8001-8003 x 11821)", classic=True)
-    rect(7998, 11780, 8041, 11782, "classic 0.9.11 NW / NE tower decks and railings (level 1)", z=1, classic=True)
-    rect(7998, 11821, 8041, 11823, "classic 0.9.11 SW / SE tower decks and railings (level 1)", z=1, classic=True)
+    rect(7998, 11780, 8042, 11783, "classic 0.9.11 NW / NE tower decks and railings (level 1, outer faces on row "
+         "11783 / column 8042)", z=1, classic=True)
+    rect(7998, 11821, 8042, 11824, "classic 0.9.11 SW / SE tower decks and railings (level 1, outer faces on row "
+         "11824 / column 8042)", z=1, classic=True)
+    rect(8000, 11782, 8040, 11824, "old level-1 plank floor over the 0.9.11 outpost (untagged ceilings_01_0); "
+         "\"floors\" (SafeTown 0.9.14+) removes untagged upper-level floors, this layout's own roofs and decks stay",
+         z=1, floors=True)
     rect(8004, 11788, 8004, 11790, "classic interior sandbag cover W (x ox+4, rows oy+6..8)", classic=True)
     rect(8036, 11788, 8036, 11790, "classic interior sandbag cover E (x ox+S-4, rows oy+6..8)", classic=True)
     rect(8018, 11808, 8030, 11808,
@@ -335,6 +355,12 @@ def clear_areas(p):
          "classic v0.9.9 yard (SafeTown_Yard: Last Stop bar 8006-8015 x 11790-11797, caravan rest 8025-8033 x "
          "11791-11795, market stalls and decks 8017-8031 x 11805-11811, props 8026-8030 x 11814); its deck floors "
          "get their ground back", classic=True)
+    rect(7996, 11782, 8043, 11782,
+         "farm wire fence (untagged fencing_01_21 / _17) on row 11782 under the new north palisade and tower feet")
+    rect(7988, 11780, 8052, 11835,
+         "natural only: corn rows, the tree patch at 7993-7997 x 11780-11787, bushes and tall grass under the new "
+         "palisade, the towers, the yard strips the 0.9.11 builder never cleared and the kill zone round the walls "
+         "(the area the renders draw without crops); floors stay", natural=True)
 
 
 def stall_walls(p, side):
