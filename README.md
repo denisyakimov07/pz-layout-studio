@@ -131,8 +131,9 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   of concrete blocks and sandbag bays on the road edge, razor wire, barrier baskets); the bar "Last Stop" (kitchen
   corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace; the motor pool (a
   3-bay block carport with workbenches and tyres, gravel apron, fuel corner) and the fenced service yard round the
-  mod's incinerator. Still the concept B schematic: the HQ interior, the clinic, the barracks, the caravan rest, the
-  garden, the workshop.
+  mod's incinerator; the HQ interior (the lockers-terminal hall with a briefing corner, a radio desk and lockers
+  round the mod's terminal, the commander's room, the armory, flat roof). Still the concept B schematic: the clinic,
+  the barracks, the caravan rest, the garden, the workshop.
   Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
   new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design

@@ -504,18 +504,34 @@ def market_square(p):
 
 
 def hq(p, store):
-    """HQ: a log cabin 8013-8027 x 11813-11819 (concept B footprint, door N on the axis). Facade dressing on the
-    south walk (y 11812): flag poles either side of the door, planters at the ends (the square's corner lamps
-    light the walk), symmetric about x 8020. The
-    interior stays at concept level; the lockers terminal square 8020,11815 is left free (the mod places it)."""
-    p.room(8013, 11813, 8027, 11819, "logs", floor=C.G["floor_in"], doors=[("N", 8020)],
-           windows=[("N", 8015), ("N", 8017), ("N", 8023), ("N", 8025), ("W", 11815), ("E", 11815)], note="HQ")
+    """HQ: a log cabin 8013-8027 x 11813-11819 (concept B footprint, door N on the axis), flat roof. Facade dressing
+    on the south walk (y 11812): flag poles either side of the door, planters at the ends (the square's corner lamps
+    light the walk), symmetric about x 8020.
+    Inside: the front hall 8013-8027 x 11813-11816 is the lockers-terminal room. The mod's terminal stands on
+    8020,11815 (left free) facing the front door; the axis 8019-8021 x 11813-11814 stays clear. The hall has a
+    briefing corner (W: whiteboard, table, 4 chairs), a radio desk (E: desk, army radio, office chair, filing cabinet),
+    a notice board by the front door, military lockers against the inner wall either side of the terminal, a water dispenser.
+    Behind the inner wall (y 11817, doors at x 8015 and 8025): the commander's room W (8013-8020: bed, desk,
+    wardrobe locker, cabinet) and the armory E (8021-8027: metal shelves, military crates, lockers)."""
+    x1, y1, x2, y2 = 8013, 11813, 8027, 11819
+    p.room(x1, y1, x2, y2, "logs", floor=C.G["floor_in"], doors=[("N", 8020)],
+           windows=[("N", 8015), ("N", 8017), ("N", 8023), ("N", 8025), ("W", 11818), ("E", 11818), ("S", 8016)],
+           note="HQ")
     p.put(8020, 11813, "walls_logs_41", layer="wall", note="HQ front door")
-    # inner wall at 11817; where it meets the west wall the two pieces become one corner piece
+    roof(p, x1, y1, x2, y2, ROOF["hq"], "HQ")
+    # inner wall at 11817 (doors 8015 / 8025); where it meets the west wall the two pieces become one corner piece,
+    # same where the back rooms' divider (W edge of x 8021) starts
     p.drop_entries(lambda e: (e["x"], e["y"], e["sprite"]) == (8013, 11817, LOGS["W"]))
     p.put(8013, 11817, LOGS["NW"], layer="wall", note="HQ inner wall / west wall corner", edge="NW")
     for x in range(8014, 8028):
-        p.wall_n(x, 11817, LOGS["doorN"] if x in (8015, 8025) else LOGS["N"], 0, "HQ inner wall")
+        if x == 8021:
+            p.put(x, 11817, LOGS["NW"], layer="wall", note="HQ inner wall / back rooms divider corner", edge="NW")
+        else:
+            p.wall_n(x, 11817, LOGS["doorN"] if x in (8015, 8025) else LOGS["N"], 0, "HQ inner wall")
+    for y in (11818, 11819):
+        p.wall_w(8021, y, LOGS["W"], 0, "HQ back rooms divider")
+    p.put(8015, 11817, DOOR["brownN"], layer="wall", note="HQ door: commander's room")
+    p.put(8025, 11817, DOOR["brownN"], layer="wall", note="HQ door: armory")
     p.cells(8019, 11812, FLAG, "HQ flag pole W of the door")
     p.cells(8021, 11812, FLAG, "HQ flag pole E of the door")
     p.put(8014, 11812, PLANTER, note="HQ planter W")
@@ -524,12 +540,45 @@ def hq(p, store):
     p.mod(LOCKER[0], LOCKER[1], "security_01_2", "lockers terminal facing N (the mod places security_01_0, S)")
     p.anchor(8020, 11813, "HQ door", "door")
     p.anchor(LOCKER[0], LOCKER[1] - 1, "use lockers terminal", "use")
-    # interior, concept level (lockers along the north wall face S, table, radio)
-    for x in (8013, 8014, 8026, 8027):
-        p.obj(x, 11813, "mlockerS")
-    p.multi(8019, 11818, "tableS", store=store)
-    p.obj(8023, 11819, "radio")
-    p.zone("HQ facade", 8013, 11812, 8027, 11813, COL["hq"])
+    # hall W: briefing corner
+    p.cells(8013, 11813, ["location_business_office_generic_01_52", "location_business_office_generic_01_51",
+                          "location_business_office_generic_01_50"], "briefing whiteboard on the W wall")
+    p.cells(8014, 11814, C.M["tableS"], "briefing table")
+    for x in (8014, 8015):
+        p.put(x, 11813, "furniture_seating_indoor_02_0", note="briefing chair, faces S", face="S")
+        p.put(x, 11815, "furniture_seating_indoor_02_2", note="briefing chair, faces N", face="N")
+    # hall E: radio desk under the NE window, cork board, filing cabinet, water
+    p.cells(8026, 11813, ["location_business_office_generic_01_5", "location_business_office_generic_01_6"],
+            "radio desk")
+    p.put(8027, 11813, "appliances_com_01_8", note="army radio on the desk")
+    p.put(8026, 11814, "furniture_seating_indoor_01_51", note="office chair at the radio desk, faces N", face="N")
+    p.put(8027, 11815, "location_business_office_generic_01_25", note="filing cabinet, faces W", face="W")
+    p.cells(8021, 11813, ["location_business_office_generic_01_38", "location_business_office_generic_01_39"],
+            "notice board (cork) on the N wall E of the front door")
+    p.put(8013, 11816, "location_business_office_generic_01_48", note="water dispenser", face="E")
+    # military lockers against the inner wall either side of the terminal, face N into the hall
+    for x in (8017, 8018, 8022, 8023):
+        p.put(x, 11816, "location_military_generic_01_30", note="military locker, faces N", face="N")
+    # commander's room 8013-8020 x 11817-11819
+    p.cells(8013, 11818, ["furniture_bedding_01_32", "furniture_bedding_01_33"], "commander's bed")
+    p.put(8013, 11817, "location_military_generic_01_23", note="commander's locker, faces E", face="E")
+    p.cells(8018, 11819, ["location_business_office_generic_01_8", "location_business_office_generic_01_10"],
+            "commander's desk, faces N")
+    p.put(8018, 11818, "furniture_seating_indoor_01_50", note="office chair, faces S to the desk", face="S")
+    p.put(8020, 11819, "location_business_office_generic_01_24", note="filing cabinet, faces N", face="N")
+    p.put(8013, 11819, "location_military_generic_01_15", note="dark green barrel in the corner")
+    # armory 8021-8027 x 11817-11819
+    p.cells(8021, 11817, ["furniture_shelving_01_26", "furniture_shelving_01_27"], "armory: large metal shelves")
+    p.put(8023, 11817, "location_military_generic_01_22", note="military locker, faces S", face="S")
+    for x in (8021, 8022, 8023, 8024):
+        p.put(x, 11819, "location_military_generic_01_%d" % (0 if x % 2 else 2), note="military crate")
+    p.put(8027, 11817, "location_military_generic_01_31", note="military locker, faces W", face="W")
+    p.put(8027, 11819, "location_military_generic_01_31", note="military locker, faces W", face="W")
+    p.label(8016, 11814, "briefing")
+    p.label(8025, 11815, "radio")
+    p.label(8016, 11818, "commander")
+    p.label(8024, 11818, "armory")
+    p.zone("HQ (lockers-terminal hall, commander, armory)", 8013, 11812, 8027, 11819, COL["hq"])
 
 
 # ================================================================================================ bar
