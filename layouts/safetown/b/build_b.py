@@ -1,12 +1,15 @@
-"""SafeTown B ("Town square 44"): zone 1 in detail, the rest of the compound at concept level.
+"""SafeTown B ("Town square 44"): the whole compound in detail.
 
     .venv\\Scripts\\python layouts\\safetown\\b\\build_b.py            # writes safetown_b.json + safetown_b_preview.json
     .venv\\Scripts\\python lint.py layouts\\safetown\\b\\safetown_b.json
 
 Zone 1 = the gate street (gate -> square), the 15x15 market square with the campfire, the 6 market stalls (3 shops
-each) facing it, and the HQ facade that closes the square. Everything else (palisade, towers, bar, motor pool,
-clinic, barracks, caravan rest, garden, workshop, HQ interior) is the concept B schematic from
-layouts/safetown/concepts/build_concepts.py, unchanged except where it would touch zone 1.
+each) facing it, and the HQ facade that closes the square. Then, one function each: perimeter() (log palisade, the
+mod's 4 corner towers on posts, the defended gate with two gate towers, guard posts and a low outside funnel), bar(),
+motor_pool() (carport + the incinerator's service yard), hq() (interior), clinic(), barracks(), caravan_rest(),
+workshop(), garden(). Every building has walls, doors, windows (glass, glaze()), a floor and a flat roof exactly over
+its walls. concept_rest() keeps only the ground, the lanes and the HQ's generator from the concept B schematic
+(layouts/safetown/concepts/build_concepts.py). clear_areas() lists what the old builders left in the new footprint.
 
 Two files are written:
 
@@ -512,10 +515,12 @@ def hq(p, store):
     briefing corner (W: whiteboard, table, 4 chairs), a radio desk (E: desk, army radio, office chair, filing cabinet),
     a notice board by the front door, military lockers against the inner wall either side of the terminal, a water dispenser.
     Behind the inner wall (y 11817, doors at x 8015 and 8025): the commander's room W (8013-8020: bed, desk,
-    wardrobe locker, cabinet) and the armory E (8021-8027: metal shelves, military crates, lockers)."""
+    wardrobe locker, cabinet) and the armory E (8021-8027: metal shelves, military crates, lockers). Windows every 3-4
+    squares on the south and east facades (the sides the camera sees), none behind a locker or shelves."""
     x1, y1, x2, y2 = 8013, 11813, 8027, 11819
     p.room(x1, y1, x2, y2, "logs", floor=C.G["floor_in"], doors=[("N", 8020)],
-           windows=[("N", 8015), ("N", 8017), ("N", 8023), ("N", 8025), ("W", 11818), ("E", 11818), ("S", 8016)],
+           windows=[("N", 8015), ("N", 8017), ("N", 8023), ("N", 8025), ("W", 11818), ("E", 11814), ("E", 11818),
+                    ("S", 8015), ("S", 8018), ("S", 8022), ("S", 8025)],
            note="HQ")
     p.put(8020, 11813, "walls_logs_41", layer="wall", note="HQ front door")
     roof(p, x1, y1, x2, y2, ROOF["hq"], "HQ")
@@ -953,11 +958,12 @@ def concept_rest(p, store):
 
 # ================================================================================================ build
 def build(store):
-    p = PlanB("SafeTown B - Town square 44, zone 1 detailed (gate street, market square, stalls, HQ facade)",
-              "Concept B with zone 1 in detail: the gate street (paved axis, sidewalks, lamps), the 15x15 market "
-              "square (pavers framed by brick, campfire court with 8 benches, spawn plaza), two wooden market rows "
-              "of 3 stalls x 3 shops facing the square, the log-cabin HQ facade. The rest is the concept B "
-              "schematic. Mod key points in mod_anchors; reach anchors in anchors. No container / solid object on "
+    p = PlanB("SafeTown B - Town square 44 (concept B in detail)",
+              "Concept B in detail: the log palisade with 4 corner towers and a defended 5-wide gate, the gate "
+              "street, the 15x15 market square with the campfire, two market rows of 3 stalls x 3 shops, the "
+              "log-cabin HQ (lockers-terminal hall, commander, armory), the bar with its terrace, the motor pool "
+              "and the incinerator's service yard, the clinic, the barracks, the caravan rest, the workshop and the "
+              "garden. Mod key points in mod_anchors; reach anchors in anchors. No container / solid object on "
               "the mod's reserved squares (shop crates, lockers terminal, incinerator).",
               (7982, 11768, 8058, 11836))
     p.store = store

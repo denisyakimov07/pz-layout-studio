@@ -132,7 +132,7 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace; the motor pool (a
   3-bay block carport with workbenches and tyres, gravel apron, fuel corner) and the fenced service yard round the
   mod's incinerator; the HQ interior (the lockers-terminal hall with a briefing corner, a radio desk and lockers
-  round the mod's terminal, the commander's room, the armory, flat roof); the clinic (white siding, a ward of three
+  round the mod's terminal, the commander's room, the armory, windows on all four sides, flat roof); the clinic (white siding, a ward of three
   beds, a treatment corner, the medic's desk, a lit MEDICAL sign); the barracks (grey prefab, six bunk beds with
   lockers, a mess table, shelves, footlockers); the caravan rest (three big tents along the east palisade, a
   campfire ring with log seats, small tents, a picnic table and barbecue); the workshop (an open-front shed with a
