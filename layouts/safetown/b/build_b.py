@@ -783,6 +783,44 @@ def clinic(p):
     p.zone("Clinic", x1, y1, x2, y2, COL["clinic"])
 
 
+# ================================================================================================ barracks
+BUNK_S = ["furniture_bedding_01_85", "furniture_bedding_01_84"]          # bunk beds, 1 x 2, heads north
+MIL = "location_military_generic_01_%d"
+
+
+def barracks(p):
+    """Barracks 8000-8006 x 11803-11810 in grey prefab panels with a flat roof, door E (y 11806) onto the west
+    alley. Six bunk beds (12 sleeping places), three along the north wall and three along the south wall, with a
+    military locker between each pair; the middle is a mess table with four chairs between two aisles (rows 11805 and
+    11808). East end: metal shelves, a coat rack by the door, a water dispenser, footlocker crates."""
+    x1, y1, x2, y2 = 8000, 11803, 8006, 11810
+    p.room(x1, y1, x2, y2, "prefab", floor="floors_interior_tilesandwood_01_41", doors=[("E", 11806)],
+           windows=[("N", 8002), ("W", 11805), ("W", 11808), ("E", 11804), ("E", 11809), ("S", 8002), ("S", 8005)],
+           note="barracks")
+    p.put(x2 + 1, 11806, DOOR["metalW"], layer="wall", note="barracks door")
+    roof(p, x1, y1, x2, y2, ROOF["barracks"], "barracks")
+    for x in (8000, 8002, 8004):
+        p.cells(x, 11803, BUNK_S, "bunk beds (N row)")
+        p.cells(x, 11809, BUNK_S, "bunk beds (S row)")
+    for x in (8001, 8003):
+        p.put(x, 11803, MIL % 22, note="military locker, faces S", face="S")
+        p.put(x, 11810, MIL % 30, note="military locker, faces N", face="N")
+    # mess table in the middle
+    p.cells(8002, 11806, ["furniture_tables_high_01_3", "furniture_tables_high_01_2"], "mess table")
+    for y in (11806, 11807):
+        p.put(8001, y, "furniture_seating_indoor_02_1", note="chair, faces E (table)", face="E")
+        p.put(8003, y, "furniture_seating_indoor_02_3", note="chair, faces W (table)", face="W")
+    # east end
+    p.cells(8005, 11803, ["furniture_shelving_01_26", "furniture_shelving_01_27"], "metal shelves")
+    p.put(8006, 11805, "location_community_school_01_39", note="coat rack on the E wall by the door", face="W")
+    p.put(8006, 11808, "location_business_office_generic_01_56", note="water dispenser, faces W", face="W")
+    p.put(8005, 11810, MIL % 0, note="footlocker crate")
+    p.put(8006, 11810, MIL % 2, note="footlocker crate")
+    p.label(8003, 11808, "BARRACKS")
+    p.anchor(8006, 11806, "barracks door (inside)", "use")
+    p.zone("Barracks", x1, y1, x2, y2, COL["barracks"])
+
+
 # window panes: every window frame a room() put up gets a closable glass window (the bridge makes an IsoWindow of
 # it); without one the frame is an open hole anyone can climb through
 WINDOW_OBJ = {"N": "fixtures_windows_01_1", "W": "fixtures_windows_01_0"}
@@ -809,13 +847,7 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # W: barracks off the west alley, garden in the SW corner
-    p.room(8000, 11803, 8006, 11810, "prefab", floor=G["floor_in"], doors=[("E", 11806)],
-           windows=[("W", 11805), ("W", 11808)], note="barracks")
-    for x in (8000, 8002, 8004, 8006):
-        p.multi(x, 11809, "bunkS", store=store)
-    p.obj(8000, 11803, "mlockerS")
-    p.obj(8001, 11803, "mlockerS")
+    # W: garden in the SW corner
     p.fill(8000, 11813, 8006, 11821, G["dirt"], note="garden beds")
     for y in (11814, 11816, 11818, 11820):
         for x in range(8000, 8006):
@@ -837,7 +869,6 @@ def concept_rest(p, store):
     p.obj(8040, 11817, "pallet")
     p.obj(8040, 11818, "pallet")
     p.obj(8034, 11820, "barrel")
-    p.zone("Barracks", 8000, 11803, 8006, 11810, COL["barracks"])
     p.zone("Caravan rest", 8033, 11797, 8040, 11810, COL["rest"])
     p.zone("Garden", 8000, 11813, 8006, 11821, COL["workshop"])
     p.zone("Workshop", 8033, 11813, 8040, 11821, COL["workshop"])
@@ -870,6 +901,7 @@ def build(store):
     market_square(p)
     hq(p, store)
     clinic(p)
+    barracks(p)
     glaze(p)
     shops = []
     for side, stalls in (("W", W_STALLS), ("E", E_STALLS)):
