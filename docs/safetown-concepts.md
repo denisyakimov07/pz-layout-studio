@@ -12,7 +12,8 @@ gets a detailed layout (every wall, door, window, counter and lamp, plus the exp
 
 Each JSON also carries two extra keys that the renderer ignores:
 
-- `anchors`: every mod anchor with x, y, z, plus the facing for shop counters.
+- `mod_anchors`: every mod anchor with x, y, z, plus the facing for shop counters (a name -> position map; not the
+  layout `anchors[]` list that `lint.py` checks for reach, see docs/layout.md).
 - `mod_config`: the proposed `SafeTown_Config.lua` values.
 
 These two keys are the input for the later export to the mod.
@@ -341,8 +342,8 @@ of the HQ, which is the street's terminus opposite the gate.
    Option 2 is better, because the layout then owns all visuals. It is UNVERIFIED that an S&T shop binds to an
    existing counter container.
 2. **Ship buildings as data, not builder code.** Walls, floors and props of the chosen concept go out as `decor.json`
-   (mod 0.9.8 decor system), or later through an export from the Layout Studio JSON. The `anchors` and `mod_config`
-   keys in each concept file are meant for that export.
+   (mod 0.9.8 decor system), or later through an export from the Layout Studio JSON. The `mod_anchors` and
+   `mod_config` keys in each concept file are meant for that export.
 3. **One-time migration** that removes the 0.9.11 builder objects in the way: sandbags, crate rows, the v0.9.9 yard
    and, for B/C, the walls and towers. Also remove the farm wire fence on row 11782 under the new north wall.
 4. Update `workers.area.points` to the new yard outline. Workers ignore items outside that polygon.

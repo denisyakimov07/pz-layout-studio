@@ -113,8 +113,10 @@ pzls/lint.py        lint rules (World model of a layout + one function per rule)
 pzls/luamini.py     sandboxed Lua 5.1 interpreter for importers
 docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema;  docs/lint.md  lint rules
 docs/game-bridge.md how the SafeTown mod applies / removes / exports a layout in game
+docs/safetown-concepts.md  SafeTown redesign: zoning concepts A/B/C compared, mod anchors + config, migration plan
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
+layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
 ```
 

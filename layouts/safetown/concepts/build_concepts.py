@@ -396,7 +396,7 @@ class Plan:
     def save(self, path):
         anchors = dict(sorted(self.anchors.items(), key=lambda kv: (not kv[0].startswith("shop"),
                                                                     int(kv[0].split()[1]) if kv[0].startswith("shop") else 0, kv[0])))
-        self.d["anchors"] = anchors
+        self.d["mod_anchors"] = anchors  # not "anchors": that key is the list of reach-check anchors (docs/layout.md)
         self.d["mod_config"] = self.config
         L.validate(self.d, path)
         L.save(self.d, path)
