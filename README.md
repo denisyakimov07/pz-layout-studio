@@ -117,16 +117,22 @@ docs/safetown-concepts.md  SafeTown redesign: zoning concepts A/B/C compared, mo
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
-layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge) + safetown_b_preview.json (adds the
-                            mod's own counters / terminal / incinerator, render only): concept B, zone 1 in detail
+layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge, with the clear[] migration rects) +
+                            safetown_b_preview.json (adds the real ground round the site and the mod's own counters /
+                            terminal / incinerator, render only): concept B in detail
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
 ```
 
 ## Roadmap
 
-- **SafeTown B**: zone 1 (gate street, market square with the campfire, the 6 market stalls, HQ facade) is detailed
-  in `layouts/safetown/b/build_b.py`; the rest of the compound is still the concept B schematic. Design rules for
-  the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
+- **SafeTown B** (`layouts/safetown/b/build_b.py`), detailed so far: the gate street, the market square with the
+  campfire, the 6 market stalls, the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
+  reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, concrete
+  blocks, barrier baskets, razor wire). Still the concept B schematic: the bar, the motor pool, the HQ interior, the
+  clinic, the barracks, the caravan rest, the garden, the workshop. `clear[]` lists what the old builders left in the
+  new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
+  fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
+  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)

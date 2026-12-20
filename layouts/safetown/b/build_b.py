@@ -142,12 +142,11 @@ def gate_street(p):
     p.fill(8017, 11782, 8021, 11796, PAVE, note="gate street: carriageway (axis)")
     p.fill(8022, 11788, 8023, 11790, PAVE, note="driveway into the motor pool")
     p.fill(8024, 11788, 8024, 11790, PAVE, note="driveway into the motor pool")
-    # the gate: lamps against the palisade either side of the opening, planters outside them, guards behind
-    p.lamp(8016, 11782, "gate W")
-    p.lamp(8022, 11782, "gate E")
-    p.cells(8013, 11782, NOTE_S, "arrival notice board on the palisade, W of the gate (faces the street)")
-    p.put(8015, 11782, PLANTER, note="gate planter W")
-    p.put(8023, 11782, PLANTER, note="gate planter E")
+    p.fill(8014, 11786, 8014, 11796, BRICK, note="gate street: W sidewalk widened along the bar terrace")
+    # the gate itself (gate towers, guard posts, barriers) is in perimeter(); the gate lamps light the guard posts
+    p.lamp(8015, 11783, "gate W (guard post g1)")
+    p.lamp(8023, 11783, "gate E (guard post g2)")
+    p.cells(8011, 11782, NOTE_S, "arrival notice board on the palisade, W of the gate tower (faces the street)")
     # street lamps, pairs every 5 squares
     for y in (11787, 11792):
         p.lamp(8015, y, "street W")
@@ -161,6 +160,161 @@ def gate_street(p):
     p.anchor(8016, 11783, "guard g1")
     p.anchor(8022, 11783, "guard g2")
     p.zone("Gate street", 8015, 11782, 8023, 11794, COL["street"])
+
+
+# ================================================================================================ perimeter
+PAL = dict(N="carpentry_02_81", W="carpentry_02_80", NW="carpentry_02_82", SE="carpentry_02_83")   # log palisade
+RAIL = dict(N="carpentry_02_49", W="carpentry_02_48")                                            # tower railing
+STAIRS_N = ("carpentry_02_96", "carpentry_02_97", "carpentry_02_98")   # bottom, mid, top: climb north
+STAIRS_W = ("carpentry_02_88", "carpentry_02_89", "carpentry_02_90")   # bottom, mid, top: climb west
+SAND = dict(N="carpentry_02_13", W="carpentry_02_12")
+HESCO = ("fencing_01_96", "fencing_01_100", "fencing_01_102")          # filled barrier baskets
+WIRE_N = "fencing_01_108"                                              # razor wire on a north edge
+JERSEY_N = "street_decoration_01_28"                                   # concrete road block on a north edge
+
+
+def tower(p, name, fx, fy, land=None, open_edges=(), post=None):
+    """A 3x3 watchtower deck on level 1 over fx..fx+2, fy..fy+2 on four log posts (no walls under it, so no
+    walled-in pocket), railings round the deck except at the stairs landing. land = (x, y) deck square the stairs
+    arrive at; open_edges = rail edges left open there ('N'|'S'|'W'|'E', x or y)."""
+    p.fill(fx, fy, fx + 2, fy + 2, DECK, z=1, note=name + " deck")
+    for (vx, vy) in ((fx, fy), (fx + 3, fy), (fx, fy + 3), (fx + 3, fy + 3)):
+        p.put(vx, vy, PAL["SE"], layer="wall", note=name + " log post", edge="SE")
+    for i in range(3):
+        p.wall_n(fx + i, fy, RAIL["N"], 1, name + " rail")
+        if ("S", fx + i) not in open_edges:
+            p.wall_n(fx + i, fy + 3, RAIL["N"], 1, name + " rail")
+        p.wall_w(fx, fy + i, RAIL["W"], 1, name + " rail")
+        if ("E", fy + i) not in open_edges:
+            p.wall_w(fx + 3, fy + i, RAIL["W"], 1, name + " rail")
+    if post:
+        p.label(post[0], post[1], post[2], z=1, anchor=post[3])
+
+
+def stairs_n(p, x, y_land, note):
+    """Stairs climbing north onto the level-1 square (x, y_land): bottom on y_land+3, top on y_land+1."""
+    for k, s in enumerate(STAIRS_N):
+        p.put(x, y_land + 3 - k, s, note=note + " stairs")
+
+
+def stairs_w(p, x_land, y, note):
+    """Stairs climbing west onto the level-1 square (x_land, y): bottom on x_land+3, top on x_land+1."""
+    for k, s in enumerate(STAIRS_W):
+        p.put(x_land + 3 - k, y, s, note=note + " stairs")
+
+
+def perimeter(p):
+    """Log palisade round the 44x44 yard, the mod's four corner towers, and a defended 5-wide gate: two gate towers
+    straddle the palisade either side of the opening with log wing walls along the gate lane (a short barbican),
+    sandbagged guard posts g1 / g2 just inside, a line of concrete blocks, filled barrier baskets and razor wire in
+    front of the palisade either side. The gate lane (x 8017-8021, y 11779-11783, SafeTown_Layout.gate) stays free."""
+    x1, y1, x2, y2 = OX, OY, OX + S - 1, OY + S - 1          # interior 7998-8041 x 11782-11825
+    g0, g1 = GATE
+    # palisade: NW corner piece, N wall with the gate gap, S wall, W and E walls, SE post
+    p.put(x1, y1, PAL["NW"], layer="wall", note="palisade NW corner", edge="NW")
+    for x in range(x1 + 1, x2 + 1):
+        if not g0 <= x <= g1:
+            p.wall_n(x, y1, PAL["N"], 0, "palisade N")
+    for x in range(x1, x2 + 1):
+        p.wall_n(x, y2 + 1, PAL["N"], 0, "palisade S")
+    for y in range(y1 + 1, y2 + 1):
+        p.wall_w(x1, y, PAL["W"], 0, "palisade W")
+    for y in range(y1, y2 + 1):
+        p.wall_w(x2 + 1, y, PAL["W"], 0, "palisade E")
+    p.put(x2 + 1, y2 + 1, PAL["SE"], layer="wall", note="palisade SE corner post", edge="SE")
+    # corner towers = SafeTown_Layout.towers (NW tile ox-2,oy-2 / ox+S-1,oy-2 / ox-2,oy+S-1 / ox+S-1,oy+S-1),
+    # guard posts on the deck centres, stairs NW / NE north, SW west as in the mod
+    tower(p, "t1 NW tower", x1 - 2, y1 - 2, open_edges={("S", x1)}, post=(x1 - 1, y1 - 1, "t1 post", "guard t1 NW"))
+    stairs_n(p, x1, y1, "t1 NW tower")
+    tower(p, "t2 NE tower", x2, y1 - 2, open_edges={("S", x2)}, post=(x2 + 1, y1 - 1, "t2 post", "guard t2 NE"))
+    stairs_n(p, x2, y1, "t2 NE tower")
+    tower(p, "t3 SW tower", x1 - 2, y2, open_edges={("E", y2)}, post=(x1 - 1, y2 + 1, "t3 post", "guard t3 SW"))
+    stairs_w(p, x1, y2, "t3 SW tower")
+    # SE: the mod gives it no stairs (its only inside square is the corner). Stairs up the east palisade onto a short
+    # catwalk: stairs x 8040 y 11822-11824 (climb north), landing 8040,11821, catwalk 8041 x 11821-11824 to the deck.
+    tower(p, "t4 SE tower", x2, y2, open_edges={("N", x2)}, post=(x2 + 1, y2 + 1, "t4 post", "guard t4 SE"))
+    # the tower's north rail is open at x2 (the catwalk arrives there): open_edges uses 'S' for the south rail only,
+    # so drop the north rail piece over x2 by hand
+    p.drop_entries(lambda e: e.get("z") == 1 and (e["x"], e["y"], e["sprite"]) == (x2, y2, RAIL["N"]))
+    p.fill(x2 - 1, y2 - 4, x2, y2 - 4, DECK, z=1, note="t4 catwalk landing")
+    p.fill(x2, y2 - 3, x2, y2 - 1, DECK, z=1, note="t4 catwalk along the east palisade")
+    stairs_n(p, x2 - 1, y2 - 4, "t4 SE catwalk")
+    for y in range(y2 - 3, y2):                                   # catwalk rail on its west side (over the stairs)
+        p.wall_w(x2, y, RAIL["W"], 1, "t4 catwalk rail")
+    for y in range(y2 - 4, y2):                                   # and on its east side, over the palisade
+        p.wall_w(x2 + 1, y, RAIL["W"], 1, "t4 catwalk rail")
+    p.wall_n(x2 - 1, y2 - 4, RAIL["N"], 1, "t4 catwalk rail")
+    p.wall_n(x2, y2 - 4, RAIL["N"], 1, "t4 catwalk rail")
+    p.wall_w(x2 - 1, y2 - 4, RAIL["W"], 1, "t4 catwalk rail")
+    for (vx, vy) in ((x2 - 1, y2 - 4), (x2 - 1, y2 - 3)):
+        p.put(vx, vy, PAL["SE"], layer="wall", note="t4 catwalk log post", edge="SE")
+    # gate towers: 3x3 decks either side of the gate, half outside the palisade; log wing walls line the gate lane
+    # outside the palisade; stairs inside climb north onto the far corner (x 8014 / 8024)
+    tower(p, "gate tower W", g0 - 3, y1 - 2, open_edges={("S", g0 - 3)})
+    stairs_n(p, g0 - 3, y1, "gate tower W")
+    tower(p, "gate tower E", g1 + 1, y1 - 2, open_edges={("S", g1 + 3)})
+    stairs_n(p, g1 + 3, y1, "gate tower E")
+    for y in (y1 - 2, y1 - 1):
+        p.wall_w(g0, y, PAL["W"], 0, "gate wing wall W (lines the gate lane)")
+        p.wall_w(g1 + 1, y, PAL["W"], 0, "gate wing wall E (lines the gate lane)")
+    p.put(g0, y1, PAL["SE"], layer="wall", note="gate post W", edge="SE")
+    p.put(g1 + 1, y1, PAL["SE"], layer="wall", note="gate post E", edge="SE")
+    # guard posts g1 / g2 (mod: gateStart-1 / gateEnd+1, oy+1): sandbags on the lane side and the south side
+    for (gx, lane_edge_x) in ((g0 - 1, g0), (g1 + 1, g1 + 1)):
+        p.wall_w(lane_edge_x, y1 + 1, SAND["W"], 0, "guard post sandbags, gate lane side")
+        p.wall_n(gx, y1 + 2, SAND["N"], 0, "guard post sandbags, south side")
+    # outside: concrete blocks in front of the gate towers, barrier baskets and razor wire along the palisade
+    for x in list(range(g0 - 3, g0)) + list(range(g1 + 1, g1 + 4)):
+        p.wall_n(x, y1 - 2, JERSEY_N, 0, "concrete road block in front of the gate tower")
+    for i, x in enumerate(list(range(g0 - 6, g0 - 3)) + list(range(g1 + 4, g1 + 7))):
+        p.put(x, y1 - 1, HESCO[i % 3], note="barrier basket in front of the palisade")
+    for x in list(range(g0 - 9, g0 - 3)) + list(range(g1 + 4, g1 + 10)):
+        p.wall_n(x, y1 - 2, WIRE_N, 0, "razor wire in front of the palisade")
+    p.label(g0 - 2, y1 - 1, "gate tower W", z=1)
+    p.label(g1 + 2, y1 - 1, "gate tower E", z=1)
+    p.zone("Gate + gate towers", g0 - 3, y1 - 2, g1 + 3, y1 + 1, COL["gate"])
+
+
+def clear_areas(p):
+    """clear[] for the game bridge (docs/game-bridge.md): what the old builders left inside the new footprint. Each
+    rect says what it is for. The bridge never removes containers holding items, Shops and Traders store links, the
+    locker terminal, the incinerator, fire, players / NPCs / vehicles / world items, or other layouts' objects, so
+    no rect relies on clearing those (the old linked shop crates and the old terminal / incinerator are mod-side)."""
+    def rect(x1, y1, x2, y2, note, z=0, natural=False, classic=False):
+        r = {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "z": z, "note": note}
+        if natural:
+            r["natural"] = True
+        if classic:
+            r["classic"] = True
+        p.d.setdefault("clear", []).append(r)
+    rect(7996, 11782, 8043, 11782,
+         "farm wire fence (untagged fencing_01_21 / _17) on row 11782 under the new north palisade and tower feet")
+    rect(7988, 11780, 8052, 11835,
+         "natural only: corn rows, the tree patch at 7993-7997 x 11780-11787, bushes and tall grass under the new "
+         "palisade, the towers, the yard strips the 0.9.11 builder never cleared and the kill zone round the walls "
+         "(the area the renders draw without crops); floors stay", natural=True)
+    rect(7998, 11780, 8041, 11785,
+         "classic 0.9.11 outpost, north: metal N wall (row 11782), gate posts, NW / NE tower supports and stairs "
+         "(x 8000 / 8039, y 11783-11785), the sandbag chicane at 8016-8017 / 8021-8022 x 11780", classic=True)
+    rect(8000, 11786, 8000, 11821, "classic 0.9.11 outpost: metal W wall (column 8000)", classic=True)
+    rect(8040, 11786, 8040, 11821, "classic 0.9.11 outpost: metal E wall (column 8040)", classic=True)
+    rect(7998, 11821, 8041, 11823,
+         "classic 0.9.11 outpost, south: metal S wall (row 11822), SW / SE tower supports, SW stairs "
+         "(8001-8003 x 11821)", classic=True)
+    rect(7998, 11780, 8041, 11782, "classic 0.9.11 NW / NE tower decks and railings (level 1)", z=1, classic=True)
+    rect(7998, 11821, 8041, 11823, "classic 0.9.11 SW / SE tower decks and railings (level 1)", z=1, classic=True)
+    rect(8004, 11788, 8004, 11790, "classic interior sandbag cover W (x ox+4, rows oy+6..8)", classic=True)
+    rect(8036, 11788, 8036, 11790, "classic interior sandbag cover E (x ox+S-4, rows oy+6..8)", classic=True)
+    rect(8018, 11808, 8030, 11808,
+         "classic market crate row (shops 6-18): only EMPTY, UNLINKED crates go; linked ones stay (mod migration)",
+         classic=True)
+    rect(8026, 11812, 8030, 11812,
+         "classic base crate row (shops 1-5): only EMPTY, UNLINKED crates go; linked ones stay (mod migration)",
+         classic=True)
+    rect(8006, 11790, 8033, 11814,
+         "classic v0.9.9 yard (SafeTown_Yard: Last Stop bar 8006-8015 x 11790-11797, caravan rest 8025-8033 x "
+         "11791-11795, market stalls and decks 8017-8031 x 11805-11811, props 8026-8030 x 11814); its deck floors "
+         "get their ground back", classic=True)
 
 
 def stall_walls(p, side):
@@ -365,16 +519,11 @@ def hq(p, store):
 def concept_rest(p, store):
     """Concept B outside zone 1, as in build_concepts.concept_b (same coordinates), minus what zone 1 replaces."""
     G, P = C.G, C.P
-    p.terrain(clear=[(7988, 11780, 8052, 11835)])
     p.fill(OX, OY, OX + S - 1, OY + S - 1, G["grass2"], note="yard ground")
     p.fill(7999, 11783, 8040, 11783, G["gravel"], note="north ring lane")
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    p.perimeter(OX, OY, S, S, "log", GATE)
-    p.towers(OX, OY, S, S, "log")
-    for x in (8014, 8015, 8023, 8024):
-        p.put(x, 11780, P["sandN"], layer="wall", note="chicane", edge="N")
     # NW: bar "Last Stop" with a terrace on the gate street
     p.room(8000, 11785, 8010, 11792, "wood_red", floor=G["deck"], doors=[("E", 11789)],
            windows=[("N", 8003), ("N", 8007), ("S", 8002), ("S", 8008), ("W", 11788)], note="bar")
@@ -461,7 +610,16 @@ def build(store):
               "the mod's reserved squares (shop crates, lockers terminal, incinerator).",
               (7982, 11768, 8058, 11836))
     p.store = store
+    # the real ground round the site (street, verge, field, corn, farm fence): render context only. It goes into
+    # the preview file, never into the bridge file (applying it would re-floor the street and the field and put a
+    # second farm fence and corn on top of the real ones)
+    nf, ne = len(p.d["fills"]), len(p.d["entries"])
+    p.terrain(clear=[(7988, 11780, 8052, 11835)])
+    p.context_fills, p.context_entries = p.d["fills"][nf:], p.d["entries"][ne:]
+    del p.d["fills"][nf:], p.d["entries"][ne:]
+    clear_areas(p)
     concept_rest(p, store)
+    perimeter(p)
     gate_street(p)
     market_square(p)
     hq(p, store)
@@ -491,7 +649,8 @@ def main():
     p.save(path)
     pv = copy.deepcopy(p.d)
     pv["name"] = p.d["name"] + " - PREVIEW with mod objects (render only, never apply)"
-    pv["entries"] = pv["entries"] + copy.deepcopy(p.preview)
+    pv["fills"] = copy.deepcopy(p.context_fills) + pv["fills"]
+    pv["entries"] = copy.deepcopy(p.context_entries) + pv["entries"] + copy.deepcopy(p.preview)
     ppath = os.path.join(HERE, "safetown_b_preview.json")
     L.validate(pv, ppath)
     L.save(pv, ppath)
