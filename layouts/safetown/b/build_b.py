@@ -821,6 +821,104 @@ def barracks(p):
     p.zone("Barracks", x1, y1, x2, y2, COL["barracks"])
 
 
+# ================================================================================================ zone 7
+def caravan_rest(p):
+    """Caravan rest 8033-8040 x 11795-11810, off the east alley: three big tents along the east palisade (opening
+    west), a campfire ring with three log seats, two small improvised tents, a picnic table with a barbecue, rain
+    collectors, two lamps. Column 8041 stays free (the guards' path from the motor pool to the SE tower) and so do
+    rows 11811-11812 (path to the workshop)."""
+    G = C.G
+    p.fill(8034, 11801, 8038, 11805, G["dirt"], note="caravan rest: campfire ring ground")
+    p.put(8036, 11803, C.P["campfire"], note="caravan rest campfire")
+    p.cells(8035, 11801, C.M["logsE"], "log seat N of the fire")
+    p.cells(8036, 11805, C.M["logsE"], "log seat S of the fire")
+    p.cells(8034, 11802, C.M["logsS"], "log seat W of the fire")
+    for y in (11796, 11801, 11806):
+        p.cells(8039, y, C.M["tentW"], "caravan tent (opens W)")
+    for x in (8034, 8036):
+        p.cells(x, 11808, ["camping_03_25", "camping_03_24"], "small improvised tent")
+    p.cells(8033, 11796, C.M["picnicS"], "caravan rest picnic table")
+    p.put(8036, 11796, "appliances_cooking_01_35", note="charcoal barbecue")
+    p.put(8033, 11810, C.P["barrel"], note="rain collector barrel")
+    p.put(8038, 11810, C.P["barrel"], note="rain collector barrel")
+    p.lamp(8037, 11799, "caravan rest N")
+    p.lamp(8038, 11807, "caravan rest S")
+    p.label(8036, 11800, "caravan rest")
+    p.zone("Caravan rest (tents, campfire)", 8033, 11795, 8040, 11810, COL["rest"])
+
+
+def workshop(p):
+    """Workshop 8033-8040 x 11813-11821 on a plank deck off the east alley: an open-front shed 8033-8038 x
+    11813-11815 (brown wood walls on three sides, posts along the open south edge, flat roof) with a workbench and
+    pegboard, a primitive forge, an anvil, a tool cabinet and metal shelves; the open deck in front for sawing and
+    stock: a second workbench, log stacks, pallets, a rain barrel, a lamp. The SE tower stairs (x 8040, y
+    11822-11824) and their landing stay clear."""
+    p.fill(8033, 11813, 8040, 11821, DECK, note="workshop deck")
+    K = WOOD_RED
+    x1, y1, x2, y2 = 8033, 11813, 8038, 11815
+    p.put(x1, y1, K["NW"], layer="wall", note="workshop shed NW corner", edge="NW")
+    for x in range(x1 + 1, x2 + 1):
+        p.wall_n(x, y1, K["N"], 0, "workshop shed back wall")
+    for y in range(y1 + 1, y2 + 1):
+        p.wall_w(x1, y, K["W"], 0, "workshop shed W wall")
+    for y in range(y1, y2 + 1):
+        p.wall_w(x2 + 1, y, K["W"], 0, "workshop shed E wall")
+    for x in (x1, 8036, x2 + 1):
+        p.put(x, y2 + 1, K["SE"], layer="wall", note="workshop shed roof post (open front)", edge="SE")
+    roof(p, x1, y1, x2, y2, ROOF["shed"], "workshop shed")
+    p.cells(8033, y1, C.M["workbenchS"], "workshop workbench")
+    p.cells(8033, y1, ["location_business_machinery_01_24", "location_business_machinery_01_25"],
+            "pegboard over the workbench")
+    p.put(8035, y1, "crafted_01_45", note="primitive forge")
+    p.put(8036, y1, "location_business_machinery_01_32", note="red tool cabinet", face="S")
+    p.cells(8037, y1, ["furniture_shelving_01_26", "furniture_shelving_01_27"], "workshop metal shelves")
+    p.put(8035, 11814, "crafted_01_18", note="blacksmith anvil", face="S")
+    # open deck
+    p.cells(8035, 11818, ["location_business_machinery_01_16", "location_business_machinery_01_17"],
+            "deck workbench")
+    p.cells(8033, 11820, ["camping_01_28", "camping_01_29"], "log stack")
+    p.cells(8033, 11821, ["camping_01_30", "camping_01_31"], "log stack")
+    p.put(8038, 11820, C.P["pallet"], note="pallet stock")
+    p.put(8038, 11821, C.P["pallet"], note="pallet stock")
+    p.put(8033, 11817, C.P["barrel"], note="rain collector barrel")
+    p.lamp(8039, 11817, "workshop")
+    p.label(8036, 11816, "workshop")
+    p.zone("Workshop (open shed + deck)", 8033, 11813, 8040, 11821, COL["workshop"])
+
+
+def garden(p):
+    """Garden 8000-8006 x 11813-11821 in the SW corner: four crop rows (x 8000-8005: tomatoes, potatoes,
+    cabbages, corn) on tilled ground with paths
+    between, a scarecrow, a low wooden fence round it with a wooden gate east (y 11817) to the west alley, rain
+    collectors and a composter in the east column."""
+    G = C.G
+    p.fill(8000, 11813, 8006, 11821, G["dirt"], note="garden beds")
+    rows = {11814: (69, 70, "tomatoes"), 11816: (85, 86, "potatoes"), 11818: (93, 94, "cabbages"),
+            11820: (117, 118, "corn")}                    # vegetation_farming_01, ripe stages
+    for y, (a, b, what) in rows.items():
+        for x in range(8000, 8006):
+            if (x, y) != (8003, 11818):
+                p.put(x, y, "vegetation_farming_01_%d" % (a if (x + y) % 2 else b), note="garden: " + what)
+    p.put(8003, 11818, "location_farm_accesories_01_36", note="scarecrow")
+    p.put(8000, 11813, FENCE["NW"], layer="wall", note="garden fence NW corner", edge="NW")
+    for x in range(8001, 8007):
+        p.wall_n(x, 11813, FENCE["N"], 0, "garden fence N")
+    for x in range(8000, 8007):
+        p.wall_n(x, 11822, FENCE["N"], 0, "garden fence S")
+    for y in range(11814, 11822):
+        p.wall_w(8000, y, FENCE["W"], 0, "garden fence W")
+    for y in range(11813, 11822):
+        if y != 11817:
+            p.wall_w(8007, y, FENCE["W"], 0, "garden fence E (gate at y 11817)")
+    p.put(8007, 11817, "fixtures_doors_fences_01_4", layer="wall", note="garden gate (wooden, opens W)")
+    p.put(8007, 11822, FENCE["SE"], layer="wall", note="garden fence SE post", edge="SE")
+    p.put(8006, 11813, C.P["barrel"], note="rain collector barrel")
+    p.put(8006, 11821, C.P["barrel"], note="rain collector barrel")
+    p.put(8006, 11815, "carpentry_02_116", note="composter")
+    p.label(8003, 11817, "garden")
+    p.zone("Garden", 8000, 11813, 8006, 11821, COL["workshop"])
+
+
 # window panes: every window frame a room() put up gets a closable glass window (the bridge makes an IsoWindow of
 # it); without one the frame is an open hole anyone can climb through
 WINDOW_OBJ = {"N": "fixtures_windows_01_1", "W": "fixtures_windows_01_0"}
@@ -847,31 +945,9 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # W: garden in the SW corner
-    p.fill(8000, 11813, 8006, 11821, G["dirt"], note="garden beds")
-    for y in (11814, 11816, 11818, 11820):
-        for x in range(8000, 8006):
-            p.put(x, y, C.CROPS_W[(x + y) % 8], note="garden")
-    p.obj(8006, 11813, "barrel")
-    p.obj(8006, 11817, "barrel")
-    # HQ back yard (concept)
+    # HQ back yard: the HQ's generator and its fuel
     p.obj(8020, 11821, "generatorS")
     p.obj(8021, 11821, "drum")
-    # E: caravan rest, SE workshop
-    for y in (11797, 11802, 11807):
-        p.multi(8038, y, "tentW", store=store)
-    p.multi(8034, 11799, "picnicS", store=store)
-    p.multi(8034, 11804, "logsS", store=store)
-    p.obj(8035, 11808, "barrel")
-    p.fill(8033, 11813, 8040, 11821, G["deck"], note="workshop deck")
-    p.multi(8034, 11813, "workbenchS", store=store)
-    p.multi(8037, 11813, "workbenchS", store=store)
-    p.obj(8040, 11817, "pallet")
-    p.obj(8040, 11818, "pallet")
-    p.obj(8034, 11820, "barrel")
-    p.zone("Caravan rest", 8033, 11797, 8040, 11810, COL["rest"])
-    p.zone("Garden", 8000, 11813, 8006, 11821, COL["workshop"])
-    p.zone("Workshop", 8033, 11813, 8040, 11821, COL["workshop"])
     p.zone("Patrol loop", 7994, 11778, 8045, 11829, COL["patrol"])
 
 
@@ -902,6 +978,9 @@ def build(store):
     hq(p, store)
     clinic(p)
     barracks(p)
+    caravan_rest(p)
+    workshop(p)
+    garden(p)
     glaze(p)
     shops = []
     for side, stalls in (("W", W_STALLS), ("E", E_STALLS)):

@@ -134,8 +134,11 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   mod's incinerator; the HQ interior (the lockers-terminal hall with a briefing corner, a radio desk and lockers
   round the mod's terminal, the commander's room, the armory, flat roof); the clinic (white siding, a ward of three
   beds, a treatment corner, the medic's desk, a lit MEDICAL sign); the barracks (grey prefab, six bunk beds with
-  lockers, a mess table, shelves, footlockers). Every window frame gets a glass window, so no building has open
-  holes. Still the concept B schematic: the caravan rest, the garden, the workshop.
+  lockers, a mess table, shelves, footlockers); the caravan rest (three big tents along the east palisade, a
+  campfire ring with log seats, small tents, a picnic table and barbecue); the workshop (an open-front shed with a
+  forge, anvil, workbench and shelves under a flat roof, a deck with log stacks and pallets); the fenced garden
+  (four crop rows, a scarecrow, rain barrels, a composter). Every window frame gets a glass window, so no building
+  has open holes.
   Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
   new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
