@@ -140,8 +140,7 @@ def gate_street(p):
     p.fill(8017, 11780, 8021, 11781, PAVE, note="gate apron to the road")
     p.fill(8015, 11782, 8023, 11796, BRICK, note="gate street: sidewalks")
     p.fill(8017, 11782, 8021, 11796, PAVE, note="gate street: carriageway (axis)")
-    p.fill(8022, 11788, 8023, 11790, PAVE, note="driveway into the motor pool")
-    p.fill(8024, 11788, 8024, 11790, PAVE, note="driveway into the motor pool")
+    p.fill(8022, 11789, 8024, 11791, PAVE, note="driveway into the motor pool (3 wide)")
     p.fill(8014, 11786, 8014, 11796, BRICK, note="gate street: W sidewalk widened along the bar terrace")
     # the gate itself (gate towers, guard posts, barriers) is in perimeter(); the gate lamps light the guard posts
     p.lamp(8015, 11783, "gate W (guard post g1)")
@@ -537,7 +536,7 @@ def hq(p, store):
 WOOD_RED = C.KITS["wood_red"]
 FENCE = C.KITS["fence"]                                 # low wooden fence (vaultable)
 ROOF = {"bar": "roofs_01_54", "clinic": "roofs_01_22", "barracks": "roofs_05_22", "hq": "roofs_02_22",
-        "carport": "roofs_02_54", "shed": "roofs_03_22"}   # flat roof tiles (level 1), one colour per building
+        "carport": "roofs_05_54", "shed": "roofs_03_22"}   # flat roof tiles (level 1), one colour per building
 FLOOR = {"bar": "floors_interior_tilesandwood_01_46", "kitchen": "floors_interior_tilesandwood_01_0"}
 DOOR = {"darkW": "fixtures_doors_01_8", "darkN": "fixtures_doors_01_9", "brownW": "fixtures_doors_01_4",
         "brownN": "fixtures_doors_01_5", "whiteW": "fixtures_doors_01_44", "whiteN": "fixtures_doors_01_45",
@@ -618,6 +617,83 @@ def bar(p):
     p.zone("Bar Last Stop + terrace", 8000, 11785, 8013, 11794, COL["bar"])
 
 
+# ================================================================================================ motor pool
+GARAGE = dict(N="walls_commercial_03_33", W="walls_commercial_03_32", NW="walls_commercial_03_34",
+              SE="walls_commercial_03_35")             # grey block walls
+CHAIN = C.KITS["chain"]
+PLANK = C.KITS["plank"]
+
+
+def motor_pool(p):
+    """Motor pool E of the gate street, 8025-8040 x 11784-11793: a 3-bay carport (garage walls on three sides,
+    open to the south, flat roof on posts) with the tools against its back wall, a gravel apron, the fuel corner,
+    a plank fence to the square, the driveway gap (y 11789-11791) from the street. Service yard 8036-8040 x
+    11784-11788 (chain-link fence, gaps W at y 11785-11786) round the mod's incinerator (8038,11785, left free),
+    its stand (8038,11786) and the workers' home (8036-8037,11787). Workers walk from the gate along the north ring
+    lane and down the 2-wide lane x 8034-8035 between the carport and the service yard."""
+    G = C.G
+    p.fill(8025, 11784, 8041, 11793, G["gravel"], note="motor pool apron + the guards' path to the NE tower (x 8041)")
+    p.fill(8025, 11784, 8033, 11788, G["concrete"], note="carport floor (concrete)")
+    # carport 8025-8033 x 11784-11788: back wall N, side walls W / E, posts along the open south edge, roof
+    x1, y1, x2, y2 = 8025, 11784, 8033, 11788
+    p.put(x1, y1, GARAGE["NW"], layer="wall", note="carport NW corner", edge="NW")
+    for x in range(x1 + 1, x2 + 1):
+        p.wall_n(x, y1, GARAGE["N"], 0, "carport back wall")
+    for y in range(y1 + 1, y2 + 1):
+        p.wall_w(x1, y, GARAGE["W"], 0, "carport W wall")
+    for y in range(y1, y2 + 1):
+        p.wall_w(x2 + 1, y, GARAGE["W"], 0, "carport E wall")
+    for x in (x1, 8028, 8031, x2 + 1):
+        p.put(x, y2 + 1, GARAGE["SE"], layer="wall", note="carport roof post (open front)", edge="SE")
+    roof(p, x1, y1, x2, y2, ROOF["carport"], "carport")
+    for i, bx in enumerate((8025, 8028, 8031)):
+        p.label(bx + 1, 11787, "car bay %d" % (i + 1))
+    # bay 1: workbench + pegboard + tool cabinet; bay 2: tyres; bay 3: workbench + pegboard + metal shelves
+    p.cells(8025, y1, ["location_business_machinery_01_16", "location_business_machinery_01_17"], "carport workbench")
+    p.cells(8025, y1, ["location_business_machinery_01_24", "location_business_machinery_01_25"], "pegboard over the workbench")
+    p.put(8027, y1, "location_business_machinery_01_32", note="red tool cabinet", face="S")
+    p.put(8028, y1, "location_business_machinery_01_52", note="tyres, 4 stacked")
+    p.put(8029, y1, "location_business_machinery_01_51", note="tyres, 3 stacked")
+    p.put(8030, y1, "location_business_machinery_01_48", note="tyre")
+    p.cells(8031, y1, ["location_business_machinery_01_16", "location_business_machinery_01_17"], "carport workbench")
+    p.cells(8031, y1, ["location_business_machinery_01_24", "location_business_machinery_01_25"], "pegboard over the workbench")
+    p.put(8033, y1, "location_business_machinery_01_32", note="red tool cabinet", face="S")
+    # apron: W fence with the driveway gap, plank fence to the square, fuel corner, tyres, a lamp
+    for y in (11792, 11793):
+        p.wall_w(8025, y, PLANK["W"], 0, "motor pool fence W (driveway gap y 11789-11791)")
+    for x in range(8025, 8041):
+        p.wall_n(x, 11794, PLANK["N"], 0, "motor pool fence S (to the square; x 8041 open = guards' path)")
+    for (x, y) in ((8039, 11793), (8040, 11793), (8040, 11792)):
+        p.put(x, y, C.P["drum"], note="fuel corner: drum")
+    p.put(8026, 11793, "location_business_machinery_01_50", note="tyres, stacked")
+    p.put(8027, 11793, "location_business_machinery_01_48", note="tyre")
+    p.lamp(8034, 11789, "motor pool / service lane")
+    # service yard 8036-8040 x 11784-11788
+    sx1, sy1, sx2, sy2 = 8036, 11784, 8040, 11788
+    p.put(sx1, sy1, CHAIN["NW"], layer="wall", note="service yard fence NW corner", edge="NW")
+    for x in range(sx1 + 1, sx2 + 1):
+        p.wall_n(x, sy1, CHAIN["N"], 0, "service yard fence N")
+    for x in range(sx1, sx2 + 1):
+        p.wall_n(x, sy2 + 1, CHAIN["N"], 0, "service yard fence S")
+    for y in (11787, 11788):
+        p.wall_w(sx1, y, CHAIN["W"], 0, "service yard fence W (gap y 11785-11786 = workers' entrance)")
+    for y in range(sy1, sy2 + 1):
+        p.wall_w(sx2 + 1, y, CHAIN["W"], 0, "service yard fence E")
+    p.put(sx2 + 1, sy2 + 1, "fencing_01_43", layer="wall", note="service yard fence SE corner post", edge="SE")
+    p.label(INCINERATOR[0], INCINERATOR[1], "INCINERATOR (mod)", anchor="incinerator")
+    p.mod(INCINERATOR[0], INCINERATOR[1], C.P["incinerator"], "incinerator")
+    p.label(8038, 11786, "stand", anchor="incinerator stand")
+    p.anchor(8038, 11786, "incinerator stand", "use")
+    p.label(8036, 11787, "workers home w1/w2", anchor="worker home")
+    p.anchor(8036, 11787, "worker home")
+    p.cells(8040, 11786, C.M["logsS"], "firewood for the incinerator")
+    p.put(8039, 11788, C.P["generatorS"], note="service yard generator")
+    p.put(8040, 11784, C.P["drum"], note="incinerator fuel drum")
+    p.put(8040, 11785, C.P["drum"], note="incinerator fuel drum")
+    p.zone("Motor pool (3-bay carport)", 8025, 11784, 8040, 11793, COL["motor"])
+    p.zone("Service yard (incinerator)", 8036, 11784, 8040, 11788, COL["service"])
+
+
 # ================================================================================================ the rest
 def concept_rest(p, store):
     """Concept B outside zone 1, as in build_concepts.concept_b (same coordinates), minus what zone 1 replaces."""
@@ -627,24 +703,6 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # NE: motor pool + service corner with the incinerator
-    p.fill(8025, 11784, 8039, 11793, G["gravel"], note="motor pool")
-    for x in range(8024, 8040):
-        p.wall_n(x, 11794, C.KITS["plank"]["N"], 0, "motor pool fence")
-    for i, x in enumerate((8025, 8029, 8033)):
-        p.label(x + 1, 11790, "car bay %d" % (i + 1))
-    p.multi(8025, 11793, "workbenchS", store=store)
-    p.obj(8028, 11793, "drum")
-    p.obj(8029, 11793, "drum")
-    p.fence(8035, 11784, 8039, 11788, "chain", gaps=[("W", 11785), ("W", 11786)], note="service corner fence")
-    p.label(8038, 11785, "INCINERATOR (mod)", anchor="incinerator")
-    p.mod(INCINERATOR[0], INCINERATOR[1], C.P["incinerator"], "incinerator")
-    p.label(8038, 11786, "stand", anchor="incinerator stand")
-    p.anchor(8038, 11786, "incinerator stand", "use")
-    p.obj(8039, 11788, "generatorS")
-    p.multi(8036, 11788, "logsE", store=store)
-    p.label(8036, 11787, "workers home w1/w2", anchor="worker home")
-    p.anchor(8036, 11787, "worker home")
     # W: clinic + barracks off the west alley, garden in the SW corner
     p.room(8000, 11795, 8006, 11800, "wood", floor=G["floor_in"], doors=[("E", 11798)],
            windows=[("W", 11797), ("N", 8003)], note="clinic")
@@ -678,8 +736,6 @@ def concept_rest(p, store):
     p.obj(8040, 11817, "pallet")
     p.obj(8040, 11818, "pallet")
     p.obj(8034, 11820, "barrel")
-    p.zone("Motor pool", 8024, 11784, 8039, 11793, COL["motor"])
-    p.zone("Service corner", 8035, 11784, 8039, 11788, COL["service"])
     p.zone("Clinic", 8000, 11795, 8006, 11800, COL["clinic"])
     p.zone("Barracks", 8000, 11803, 8006, 11810, COL["barracks"])
     p.zone("Caravan rest", 8033, 11797, 8040, 11810, COL["rest"])
@@ -710,6 +766,7 @@ def build(store):
     perimeter(p)
     gate_street(p)
     bar(p)
+    motor_pool(p)
     market_square(p)
     hq(p, store)
     shops = []
