@@ -1,7 +1,7 @@
 # Layout file format (`pzls-layout/1`)
 
 One JSON object. Coordinates are absolute world squares (x, y) and levels (z, 0 = ground). The saver writes one
-entry / fill / zone / label per line, so diffs stay readable.
+entry / fill / zone / label / anchor per line, so diffs stay readable.
 
 ```json
 {
@@ -15,6 +15,10 @@ entry / fill / zone / label per line, so diffs stay readable.
   ],
   "labels": [
     {"x": 8002, "y": 11786, "z": 0, "text": "firearms"}
+  ],
+  "anchors": [
+    {"x": 8020, "y": 11779, "z": 0, "name": "gate ped", "role": "gate"},
+    {"x": 8003, "y": 11786, "z": 0, "name": "shops north", "role": "use"}
   ],
   "fills": [
     {"x1": 8007, "y1": 11780, "x2": 8083, "y2": 11822, "z": 0, "sprite": "blends_street_01_86", "layer": "floor",
@@ -35,6 +39,7 @@ entry / fill / zone / label per line, so diffs stay readable.
 | `bounds` | no | default render area (inclusive squares); else the extent of fills + entries |
 | `zones[]` | no | named rectangles drawn as outlines with their name |
 | `labels[]` | no | text at a square's centre |
+| `anchors[]` | no | squares a player must be able to walk to: `x`, `y`, `z` (default 0), `name`, optional `role`. Checked by `lint.py` (rule `reach`), drawn as green triangles. See below |
 | `media[]` | no | extra mod `media/` folders whose `texturepacks/*.pack` and `*.tiles` are searched before the game's; relative to the layout file |
 
 Rules the renderer applies:
@@ -48,5 +53,19 @@ Rules the renderer applies:
   a WallNW piece on (x1, y1) and a WallSE post on (x2 + 1, y2 + 1).
 - Multi-tile objects: place every cell, cell (gx, gy) of `SpriteGridPos` at (x + gx, y + gy) (`catalog.py search`
   shows it).
+
+Anchors (`anchors[]`, optional; layouts without them save exactly as before):
+
+| role | meaning |
+|---|---|
+| `gate`, `spawn` | where walking starts: outside a gate, a spawn point. The reach check starts from all of them |
+| `use` | the square a player stands on to use something: in front of a shop counter, a locker terminal, a workbench |
+| `door` | a doorway that must stay open |
+| (none) | any other square that must be reachable, e.g. the landing at the top of a staircase (`z` 1) |
+
+`lint.py` walks from the `gate`/`spawn` anchors (or, when there are none, from the first anchor; with no anchors at
+all, from the border of `bounds`) through squares without solid objects, across edges without blocking walls, and up
+or down stairs. Every anchor must be reached and must not stand on a solid object. Put a gate anchor on the free
+square just OUTSIDE the gate, a `use` anchor on the square where the player stands, not on the counter itself.
 
 Python API: `pzls.layout.load / validate / expand / save`, `pzls.render.render(layout, SpriteStore(...))`.
