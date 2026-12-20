@@ -112,6 +112,7 @@ pzls/objects.py     facings (+ vanilla data fixes), rotations, multi-tile object
 pzls/lint.py        lint rules (World model of a layout + one function per rule)
 pzls/luamini.py     sandboxed Lua 5.1 interpreter for importers
 docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema;  docs/lint.md  lint rules
+docs/game-bridge.md how the SafeTown mod applies / removes / exports a layout in game
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
@@ -119,8 +120,7 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
 
 ## Roadmap
 
-- **In-game bridge** (`export_*.py` + a debug Lua command, will read the same layout JSON): export an approved
-  layout to the mod's Lua data tables, and dump the real objects of an area from a running game back to JSON to
-  compare with the design.
+- **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
+  server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)
   for the reach check.
