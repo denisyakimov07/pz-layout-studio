@@ -117,11 +117,32 @@ docs/safetown-concepts.md  SafeTown redesign: zoning concepts A/B/C compared, mo
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
+layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge, with the clear[] migration rects) +
+                            safetown_b_preview.json (adds the real ground round the site and the mod's own counters /
+                            terminal / incinerator, render only): concept B in detail
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
 ```
 
 ## Roadmap
 
+- **SafeTown B** (`layouts/safetown/b/build_b.py`), detailed so far: the gate street, the market square with the
+  campfire, the 6 market stalls, the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
+  reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, a low funnel
+  of concrete blocks and sandbag bays on the road edge, razor wire, barrier baskets); the bar "Last Stop" (kitchen
+  corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace; the motor pool (a
+  3-bay block carport with workbenches and tyres, gravel apron, fuel corner) and the fenced service yard round the
+  mod's incinerator; the HQ interior (the lockers-terminal hall with a briefing corner, a radio desk and lockers
+  round the mod's terminal, the commander's room, the armory, windows on all four sides, flat roof); the clinic (white siding, a ward of three
+  beds, a treatment corner, the medic's desk, a lit MEDICAL sign); the barracks (grey prefab, six bunk beds with
+  lockers, a mess table, shelves, footlockers); the caravan rest (three big tents along the east palisade, a
+  campfire ring with log seats, small tents, a picnic table and barbecue); the workshop (an open-front shed with a
+  forge, anvil, workbench and shelves under a flat roof, a deck with log stacks and pallets); the fenced garden
+  (four crop rows, a scarecrow, rain barrels, a composter). Every window frame gets a glass window, so no building
+  has open holes.
+  Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
+  new footprint (one rect per purpose, each with a note). The real ground round the site (street, field, corn, farm
+  fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
+  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)

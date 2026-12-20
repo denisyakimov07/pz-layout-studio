@@ -42,6 +42,7 @@ def lstore(tmp_path):
                       for f in "SE"]),
         ("lx", 3, 1, [{"stairsBN": ""}, {"stairsMN": ""}, {"stairsTN": ""}]),
         ("lr", 1, 1, [{"CustomName": "Crate", "container": "crate", "solid": ""}]),
+        ("lg", 1, 1, [{"CustomName": "Window", "MoveType": "Window", "Facing": "N", "attachedN": "", "windowN": ""}]),
     ])
     return SpriteStore(media_dirs=[m], game=False, cache_dir=tmp_path / "cache")
 
@@ -130,6 +131,9 @@ def test_wallmount(lstore):
     # over a window: warn, not error
     fs = run(lstore, [E(5, 5, WINN), E(5, 5, "ls_0")], ["wallmount"])
     assert fs[0].severity == "warn"
+    # the glass window itself belongs in a window frame; without a frame it hangs in the air
+    assert run(lstore, [E(5, 5, WINN), E(5, 5, "lg_0")], ["wallmount"]) == []
+    assert run(lstore, [E(5, 5, "lg_0")], ["wallmount"])[0].severity == "error"
 
 
 # ---- overlap
