@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# extracted game sprites and pack indexes (game art, regenerated on demand)
+cache/
+# renders contain game art: keep them local
+renders/*.png
+renders/**/*.png

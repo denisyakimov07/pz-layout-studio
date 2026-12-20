@@ -1,0 +1,148 @@
+"""Layout files (JSON, docs/layout.md): load, validate, save with one entry per line."""
+import json
+from pathlib import Path
+
+FORMAT = "pzls-layout/1"
+LAYERS = ("floor", "overlay", "wall", "object")
+ENTRY_KEYS = ("x", "y", "z", "sprite", "layer", "note")
+
+
+class LayoutError(ValueError):
+    pass
+
+
+def _int(v, what):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or int(v) != v:
+        raise LayoutError(f"{what}: integer expected, got {v!r}")
+    return int(v)
+
+
+def _rect(r, what):
+    if isinstance(r, (list, tuple)) and len(r) == 4:
+        r = dict(zip(("x1", "y1", "x2", "y2"), r))
+    if not isinstance(r, dict):
+        raise LayoutError(f"{what}: rect expected")
+    out = {k: _int(r.get(k), f"{what}.{k}") for k in ("x1", "y1", "x2", "y2")}
+    if out["x1"] > out["x2"] or out["y1"] > out["y2"]:
+        raise LayoutError(f"{what}: x1 <= x2 and y1 <= y2 expected, got {out}")
+    return out
+
+
+def validate(d, source="layout"):
+    """Normalise a layout dict in place and return it. Raises LayoutError with the entry number on bad data."""
+    if not isinstance(d, dict):
+        raise LayoutError(f"{source}: JSON object expected")
+    entries = d.get("entries")
+    if not isinstance(entries, list):
+        raise LayoutError(f"{source}: 'entries' list missing")
+    for i, e in enumerate(entries):
+        w = f"{source}: entries[{i}]"
+        if not isinstance(e, dict):
+            raise LayoutError(f"{w}: object expected")
+        for k in ("x", "y"):
+            e[k] = _int(e.get(k), f"{w}.{k}")
+        e["z"] = _int(e.get("z", 0), f"{w}.z")
+        if not isinstance(e.get("sprite"), str) or not e["sprite"]:
+            raise LayoutError(f"{w}: 'sprite' string missing")
+        if "layer" in e and e["layer"] not in LAYERS:
+            raise LayoutError(f"{w}: layer must be one of {LAYERS}, got {e['layer']!r}")
+    fills = d.get("fills") or []
+    if not isinstance(fills, list):
+        raise LayoutError(f"{source}: 'fills' must be a list")
+    for i, f in enumerate(fills):
+        w = f"{source}: fills[{i}]"
+        f.update(_rect(f, w))
+        f["z"] = _int(f.get("z", 0), f"{w}.z")
+        if not isinstance(f.get("sprite"), str) or not f["sprite"]:
+            raise LayoutError(f"{w}: 'sprite' string missing")
+        f.setdefault("layer", "floor")
+        if f["layer"] not in LAYERS:
+            raise LayoutError(f"{w}: layer must be one of {LAYERS}")
+        f["skip"] = [_rect(s, f"{w}.skip") for s in (f.get("skip") or [])]
+    d["fills"] = fills
+    if d.get("bounds") is not None:
+        d["bounds"] = _rect(d["bounds"], f"{source}: bounds")
+    zones = d.get("zones") or []
+    for i, zn in enumerate(zones):
+        r = _rect(zn, f"{source}: zones[{i}]")
+        zn.update(r)
+        zn["z"] = _int(zn.get("z", 0), f"{source}: zones[{i}].z")
+        zn.setdefault("name", f"zone{i}")
+    d["zones"] = zones
+    labels = d.get("labels") or []
+    for i, lb in enumerate(labels):
+        for k in ("x", "y"):
+            lb[k] = _int(lb.get(k), f"{source}: labels[{i}].{k}")
+        lb["z"] = _int(lb.get("z", 0), f"{source}: labels[{i}].z")
+        lb["text"] = str(lb.get("text", ""))
+    d["labels"] = labels
+    media = d.get("media") or []
+    if not isinstance(media, list) or not all(isinstance(m, str) for m in media):
+        raise LayoutError(f"{source}: 'media' must be a list of folder paths")
+    d["media"] = media
+    return d
+
+
+def expand(d, bounds=None):
+    """All placed objects in draw-list order: the fills (rectangles, in order) then the entries.
+
+    bounds (x1, y1, x2, y2) limits the expansion of fills. Each item is a dict with x, y, z, sprite and maybe layer
+    and note. Floors are NOT de-duplicated here (the renderer keeps the last floor of a square).
+    """
+    out = []
+    for f in d.get("fills") or []:
+        x1, y1, x2, y2 = f["x1"], f["y1"], f["x2"], f["y2"]
+        if bounds:
+            x1, y1, x2, y2 = max(x1, bounds[0]), max(y1, bounds[1]), min(x2, bounds[2]), min(y2, bounds[3])
+        skip = f.get("skip") or []
+        for y in range(y1, y2 + 1):
+            for x in range(x1, x2 + 1):
+                if any(s["x1"] <= x <= s["x2"] and s["y1"] <= y <= s["y2"] for s in skip):
+                    continue
+                out.append({"x": x, "y": y, "z": f["z"], "sprite": f["sprite"], "layer": f["layer"],
+                            "note": f.get("note")})
+    out.extend(d["entries"])
+    return out
+
+
+def load(path):
+    path = Path(path)
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as ex:
+        raise LayoutError(f"{path}: invalid JSON: {ex}") from ex
+    d = validate(d, str(path))
+    # relative media paths are relative to the layout file
+    d["media"] = [str((path.parent / m).resolve()) if not Path(m).is_absolute() else m for m in d["media"]]
+    return d
+
+
+def _entry_json(e):
+    o = {k: e[k] for k in ENTRY_KEYS if k in e and e[k] is not None}
+    for k, v in e.items():
+        if k not in o:
+            o[k] = v
+    return json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
+
+
+def dumps(d):
+    """JSON text with one entry / zone / label per line (diff-friendly)."""
+    head = {"format": FORMAT}
+    head.update({k: v for k, v in d.items() if k not in ("entries", "zones", "labels", "fills")})
+    lines = ["{"]
+    items = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in head.items()]
+    for key in ("zones", "labels", "fills", "entries"):
+        lst = d.get(key) or []
+        if not lst:
+            items.append(f"  {json.dumps(key)}: []")
+            continue
+        body = ",\n".join("    " + _entry_json(e) for e in lst)
+        items.append(f"  {json.dumps(key)}: [\n{body}\n  ]")
+    lines.append(",\n".join(items))
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def save(d, path):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(dumps(d), encoding="utf-8")
