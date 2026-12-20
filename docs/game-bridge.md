@@ -23,6 +23,8 @@ container). Name: letters, digits, `_ - .`, at most 64 characters. Create the `l
   above 0 it also removes untagged floors, only where nothing but this layout's own objects stays on the square
   (never level 0, never a floor of a layout or of SafeTown). Every rect covering a square runs, in list order, and
   each counts its own skips in the status reasons, so put the classic rects before broad natural ones.
+- `power` (SafeTown 0.9.15+; older versions ignore the key): `generators[]` and `campfires[]`, see "Power" below
+  and [layout.md](layout.md).
 - Ignored: `bounds`, `zones`, `labels`, `anchors`, `media`, `note`, `north` and any other key. A validation error
   rejects the whole file (the admin gets the first error, the server log has the rest).
 
@@ -37,6 +39,27 @@ container). Name: letters, digits, `_ - .`, at most 64 characters. Create the `l
   always go on the floor). `WallOverlay` sprites (posters, signs): facing S / E hang on the wall of their own square
   (so that wall must be listed on the same square), facing N / W become their own object.
 - Every placed object carries `modData.SafeTownLayout = <name>`.
+
+## Power (SafeTown 0.9.15+)
+
+The `power` section is the only way a layout gets generators and campfires; their tiles in `entries` / `fills` are
+a lint error (`power` rule), because a placed tile is not a working generator and a placed campfire tile is replaced
+by the game's campfire system on chunk load.
+
+- `generators[]`: the mod builds a real vanilla generator from `item` (default `Base.Generator_Yellow`) on the
+  square with the given `facing`, connected, fuel full and running, and keeps it so: fuel topped up and condition
+  restored, it cannot be picked up, turned off or broken by players. Everything else is the vanilla generator:
+  20-square / 3-level power range, noise radius 20, carbon monoxide only when the square is not exterior (so pads
+  must be open air: lint rule `power`).
+- `campfires[]`: the mod creates a vanilla campfire on the square and keeps it lit and fuelled; light, warmth and
+  cooking work as in vanilla.
+- Lights are ordinary vanilla lamps in `entries` that take power from these generators: Lamp on Pillar
+  `carpentry_02_59..62`, flood lights `lighting_outdoor_01_48..51`, wall lamps `lighting_outdoor_01_24..41`.
+  Street posts with the `streetlight` flag (`lighting_outdoor_01_3`) never light from a generator (lint rule
+  `light`). Mod-side fake light sources (`mod_config.live_lights_points`) are not used any more: layout B dropped
+  them.
+- Versions before 0.9.15 ignore the section: the layout then applies without generators, campfires or powered
+  lights.
 
 ## Commands
 

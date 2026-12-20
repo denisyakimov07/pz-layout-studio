@@ -10,7 +10,8 @@ Workflow:
 2. Claude edits a layout JSON (`docs/layout.md`).
 3. Claude renders a PNG (whole area small, then zoomed crops with a coordinate grid) and looks at it (Read tool).
 4. Claude runs the linter (`docs/lint.md`): incomplete multi-tile objects, wrong facings, wall objects without a
-   wall, overhanging roofs, wall stubs, unreachable spots; fixes and renders again.
+   wall, overhanging roofs, wall stubs, unreachable spots, generators under a roof, lamps without power; fixes and
+   renders again.
 5. Iterate until it looks right; the owner reviews the renders.
 6. Only approved layouts go to the server (export bridge: next step, see "Roadmap").
 
@@ -38,6 +39,8 @@ used is extracted once to `cache/sprites/`. `cache/` and `renders/*.png` are git
 #   --z all (default) | N = levels 0..N (game-like cut) | =N only level N
 #   --walls full (default) | cut (walls cut to a stub, to see inside rooms) | ghost
 #   --at PX,PY prints the square under a pixel of the output; --margin N; --no-zones/--no-labels/--no-title
+#   --power: generator coverage (yellow = powered, red = no power, each generator's 20-square range, lights ringed)
+.venv\Scripts\python render.py layouts\safetown\b\safetown_b_preview.json -o renders\b_power.png --scale 0.28 --power
 .venv\Scripts\python render.py layouts\safetown_plus.json -o renders\hq_inside.png --bounds 8057,11792,8083,11819 --z 0 --walls cut
 
 # catalog: find the right sprite and rotation
@@ -88,6 +91,11 @@ composition rules and ~40 verified sprites with all rotations are in the skill `
   `pzls/objects.py`).
 - Render a whole-area overview at `--scale 0.25 --grid 10`, then each area at `--scale 0.5 --grid 5`, then rooms
   with `--z 0 --walls cut`. Read every PNG; fix; render again.
+- Generators and campfires are not objects: they go in the layout's `power` section (`docs/layout.md`), which the
+  SafeTown mod (0.9.15+) builds as running vanilla generators and lit campfires. Generator pads stand in the open
+  air (no roof, deck or awning above, not in a closed shed); lights are vanilla lamps within 20 squares of a
+  generator (Lamp on Pillar, flood lights, outdoor wall lamps), never `streetlight` posts. Lint rules `power` and
+  `light`; check the coverage with `render.py --power`.
 - Lint before showing anything: `lint.py layout.json` to zero errors, then look at the warnings on
   `--png` crops. Add `anchors` (gates, counters, stair landings) so the reach check knows what must be walkable.
 
@@ -107,9 +115,10 @@ pzls/tiledefs.py    .tiles reader (tdef v1 + legacy), merged properties, wall/la
 pzls/sprites.py     SpriteStore: lookup across packs, disk + memory cache, scaling, wall cut-away
 pzls/iso.py         projection math and draw order
 pzls/render.py      renderer
-pzls/layout.py      layout JSON load / validate / expand / save (zones, labels, anchors, fills, entries)
+pzls/layout.py      layout JSON load / validate / expand / save (zones, labels, anchors, fills, entries, power)
 pzls/objects.py     facings (+ vanilla data fixes), rotations, multi-tile objects, wall edges, corner pieces
 pzls/lint.py        lint rules (World model of a layout + one function per rule)
+pzls/power.py       power section: generator sprites by item / facing, 20-square / 3-level coverage, light kinds
 pzls/luamini.py     sandboxed Lua 5.1 interpreter for importers
 docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema;  docs/lint.md  lint rules
 docs/game-bridge.md how the SafeTown mod applies / removes / exports a layout in game
@@ -138,7 +147,11 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   campfire ring with log seats, small tents, a picnic table and barbecue); the workshop (an open-front shed with a
   forge, anvil, workbench and shelves under a flat roof, a deck with log stacks and pallets); the fenced garden
   (four crop rows, a scarecrow, rain barrels, a composter). Every window frame gets a glass window, so no building
-  has open holes.
+  has open holes. Power and light: four open-air generator pads (concrete slab, low wire fence or a building wall on
+  two or three sides, a fuel drum) in the `power` section, placed so every square inside the palisade and every tower
+  deck is within 20 squares of a generator; the two campfires are `power` campfires; ten Lamps on Pillars along the
+  lanes and square, two flood lights at the gate, Antique wall lamps at the bar, clinic, barracks and HQ doors; no
+  street posts, no decor generators, no mod-side fake lights (`live_lights_points` dropped).
   Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
   new footprint (one rect per purpose, each with a note): the classic rects reach the outer faces of the old corner
   towers (x 8042, y 11824), and a level-1 rect with `"floors": true` (SafeTown 0.9.14+) removes the old untagged

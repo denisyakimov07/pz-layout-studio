@@ -13,11 +13,14 @@ from dataclasses import asdict, dataclass, field
 from .objects import (BLOCKING_EDGE, DIR_WORD, DIRS, OPP, ObjectIndex, cells_text, display_name, edge_pieces,
                       facing, has_front, is_edge_sprite, is_seat, is_solid, is_table, is_tall,
                       is_wall_mounted, mount_side, pos_text, split_name)
+from .power import (GEN_LEVELS, GEN_RANGE, generator_sprite, is_campfire, is_generator, is_powered_light,
+                    is_streetlight, nearest, power_entries, powered_by, section)
 from .tiledefs import layer_of
 
 SEVERITIES = ("error", "warn", "info")
 SEV_RANK = {"error": 0, "warn": 1, "info": 2}
-RULES = ("multitile", "facing", "wallmount", "overlap", "support", "walls", "reach", "bounds", "sprite")
+RULES = ("multitile", "facing", "wallmount", "overlap", "support", "walls", "reach", "power", "light", "bounds",
+         "sprite")
 
 # support: an upper floor square is "held" when it is inside walls below (rays hit walls within RAY in at least
 # 3 of the 4 directions) or within NEAR squares of a wall end / post below
@@ -136,6 +139,8 @@ class World:
                                "note": f.get("note")}, f"fills[{fi}]")
         for ei, e in enumerate(self.layout["entries"]):
             self._add(e, f"entries[{ei}]")
+        for e in power_entries(self.layout, self.td):          # generators and campfires (pzls/power.py)
+            self._add(e, e["src"])
 
     def _things(self):
         """Group multi-tile cells into placed objects ("things"): Obj.thing = key shared by the cells of one object."""
@@ -820,6 +825,140 @@ def rule_reach(w):
     return out
 
 
+# ---- rules: power / light --------------------------------------------------------------------------------------
+
+# edges that close a room for the generator exhaust check: walls, windows, door frames and doors. Fences (low or
+# tall) leave a pad open air. A closed area bigger than ENCLOSED_MAX squares is a walled yard, not a shed.
+ENCLOSING_EDGE = {"wall", "window", "doorframe", "door"}
+ENCLOSED_MAX = 400
+
+
+def _gen_json(g):
+    return (f'{{"x": {g["x"]}, "y": {g["y"]}, "z": {g["z"]}, "facing": "{g["facing"]}", '
+            f'"item": "{g["item"]}"}}')
+
+
+def _enclosed(w, x, y, z):
+    """The squares of the closed walled area around (x, y, z), or None when it is open (reaches the layout bounds
+    or grows past ENCLOSED_MAX squares)."""
+    bx1, by1, bx2, by2 = w.bounds
+    seen = {(x, y)}
+    todo = [(x, y)]
+    while todo:
+        cx, cy = todo.pop()
+        for d, (dx, dy) in DIRS.items():
+            if w.edge_kinds(side_edge(cx, cy, z, d)) & ENCLOSING_EDGE:
+                continue
+            n = (cx + dx, cy + dy)
+            if n in seen:
+                continue
+            if not (bx1 <= n[0] <= bx2 and by1 <= n[1] <= by2) or len(seen) >= ENCLOSED_MAX:
+                return None
+            seen.add(n)
+            todo.append(n)
+    return seen
+
+
+def _cover(w, x, y, z):
+    """What keeps the rain off square (x, y, z): floors / roofs on any level above it, rain-blocking tiles on its
+    own level or above, an awning (Canopy) on the square. List of (Obj, what)."""
+    out = []
+    for (fx, fy, fz), f in w.floors.items():
+        if (fx, fy) == (x, y) and fz > z:
+            out.append((f, f"floor / roof on level {fz}"))
+    for (ox, oy, oz), objs in w.at.items():
+        if (ox, oy) != (x, y) or oz < z:
+            continue
+        for o in objs:
+            if "BlockRain" in o.props or ("solidfloor" in o.props and oz > z):
+                out.append((o, f"rain-blocking tile on level {oz}"))
+            elif oz == z and o.props.get("CustomName") in ("Canopy", "Awning"):
+                out.append((o, "awning over the square"))
+    return sorted(out, key=lambda t: (t[0].z, t[0].sprite))
+
+
+def rule_power(w):
+    """Generators and campfires belong in the layout's `power` section; generator pads must be open air."""
+    out = []
+    gens, fires = section(w.layout)
+    for o in w.objs:
+        if o.src.startswith("power."):
+            continue
+        if is_generator(o.props):
+            g = {"x": o.x, "y": o.y, "z": o.z, "facing": facing(o.sprite, o.props) or "S",
+                 "item": o.props.get("CustomItem") or "Base.Generator_Yellow"}
+            out.append(Finding("power", "error", o.x, o.y, o.z, o.sprite,
+                               "generator placed as a layout object: the bridge builds generators only from the "
+                               "'power' section (a placed generator tile gets no fuel or power logic, the moveables "
+                               "path adds it twice)",
+                               f"move it to power.generators: {_gen_json(g)}", o.src, o.note))
+        elif is_campfire(o.props):
+            out.append(Finding("power", "error", o.x, o.y, o.z, o.sprite,
+                               "campfire placed as a layout object: the game replaces placed campfire tiles on "
+                               "chunk load (the bridge keeps 'power' campfires lit and fuelled)",
+                               f'move it to power.campfires: {{"x": {o.x}, "y": {o.y}, "z": {o.z}}}', o.src, o.note))
+    for kind, items in (("generators", gens), ("campfires", fires)):
+        for i, g in enumerate(items):
+            src = f"power.{kind}[{i}]"
+            me = [o for o in w.at.get((g["x"], g["y"], g["z"]), ()) if o.src == src]
+            sprite = me[0].sprite if me else ""
+            what = f"generator {i + 1}" if kind == "generators" else f"campfire {i + 1}"
+            if kind == "generators" and not generator_sprite(g["item"], g["facing"], w.td):
+                out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                   f"{what}: no generator sprite for item {g['item']} facing {g['facing']}",
+                                   "use Base.Generator_Yellow (or _Old, _Blue, Base.Generator) and N/E/S/W", src))
+            if g["z"] > 0 and (g["x"], g["y"], g["z"]) not in w.floors:
+                out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                   f"{what} on level {g['z']} has no floor under it", "add a floor or move it", src))
+            taken = [o for o in w.at.get((g["x"], g["y"], g["z"]), ())
+                     if o.src != src and not is_edge_sprite(o.props) and o.layer == "object"
+                     and ("BlocksPlacement" in o.props or is_solid(o.props))]
+            if taken:
+                out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                   f"{what} shares its square with {', '.join(o.sprite for o in taken)}",
+                                   "move it to a free square (or move the object)", src))
+            if kind != "generators":
+                continue
+            cover = _cover(w, g["x"], g["y"], g["z"])
+            if cover:
+                o, why = cover[0]
+                out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                   f"{what} is not in the open air ({why}: {o.sprite}): its exhaust poisons the "
+                                   "square (vanilla: only an exterior square vents it)",
+                                   "move the pad out from under the roof / deck / awning", src, "",
+                                   {"cover": [c[0].sprite for c in cover]}))
+            room = _enclosed(w, g["x"], g["y"], g["z"])
+            if room is not None:
+                xs, ys = [p[0] for p in room], [p[1] for p in room]
+                out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                   f"{what} stands in a closed walled area of {len(room)} square(s) "
+                                   f"({min(xs)},{min(ys)}..{max(xs)},{max(ys)}): the exhaust has nowhere to go",
+                                   "put the pad outside, or open a side (low fences are fine)", src, "",
+                                   {"squares": len(room)}))
+    return out
+
+
+def rule_light(w):
+    """Every powered light (lightswitch) needs a generator in range; street lights never take generator power."""
+    out = []
+    gens, _ = section(w.layout)
+    for o in w.objs:
+        if is_streetlight(o.props):
+            out.append(Finding("light", "warn", o.x, o.y, o.z, o.sprite,
+                               "street light (streetlight flag): it never lights on generator power",
+                               "use a generator-powered lamp: carpentry_02_59..62 (Lamp on Pillar, faces S/N/W/E) "
+                               "or lighting_outdoor_01_48..51 (flood light)", o.src, o.note))
+        elif is_powered_light(o.props) and not powered_by(gens, o.x, o.y, o.z):
+            near = nearest(gens, o.x, o.y, o.z)
+            far = (f"; nearest: generator {near[0] + 1} at {gens[near[0]]['x']},{gens[near[0]]['y']} "
+                   f"({near[1]:.1f} squares)") if near else ""
+            out.append(Finding("light", "warn", o.x, o.y, o.z, o.sprite,
+                               f"{_thing_name(o)} gets no power: no generator within {GEN_RANGE} squares and "
+                               f"{GEN_LEVELS} levels{far}",
+                               "add a generator in power.generators within range, or move the light", o.src, o.note))
+    return out
+
+
 # ---- rule: bounds / sprite --------------------------------------------------------------------------------------
 
 def rule_bounds(w):
@@ -862,7 +1001,8 @@ def rule_sprite(w):
 
 RULE_FUNCS = {
     "multitile": rule_multitile, "facing": rule_facing, "wallmount": rule_wallmount, "overlap": rule_overlap,
-    "support": rule_support, "walls": rule_walls, "reach": rule_reach, "bounds": rule_bounds, "sprite": rule_sprite,
+    "support": rule_support, "walls": rule_walls, "reach": rule_reach, "power": rule_power, "light": rule_light,
+    "bounds": rule_bounds, "sprite": rule_sprite,
 }
 
 

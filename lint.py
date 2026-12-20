@@ -1,5 +1,6 @@
 """Lint a layout JSON: incomplete multi-tile objects, wrong facings, wall objects without a wall, overlaps, upper floors
-without support, wall stubs and gaps, unreachable anchors, objects outside the bounds, unknown sprites.
+without support, wall stubs and gaps, unreachable anchors, generators / campfires outside the `power` section or not
+in the open air, lights without generator power, objects outside the bounds, unknown sprites.
 
     python lint.py layouts/safetown_plus.json
     python lint.py layouts/safetown_plus.json --bounds 8057,11792,8083,11819 --png renders/hq_lint.png
@@ -10,8 +11,8 @@ without support, wall stubs and gaps, unreachable anchors, objects outside the b
 --z all|N|=N|A-B       levels to draw in the PNG (like render.py; --z 0 shows the ground floor without the roofs);
                        markers are drawn only for findings on the drawn levels
 --json report.json     machine-readable report: findings + counts per rule
---rules a,b            run only these rules (multitile, facing, wallmount, overlap, support, walls, reach, bounds,
-                       sprite)
+--rules a,b            run only these rules (multitile, facing, wallmount, overlap, support, walls, reach, power,
+                       light, bounds, sprite)
 --min-severity S       hide findings below S (info < warn < error)
 
 Exit code: 1 when there is at least one error, else 0. Rules and how to read the findings: docs/lint.md.

@@ -59,7 +59,15 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
 - **Wall objects on walls.** Wall shelves, signs, wall lamps, flags, satellite dishes need a wall on the side they
   hang on: facing S hangs on the square's north wall, facing E on its west wall. Not over windows or doors.
 - **Light the way.** Lamps at both sides of each gate, at building entrances and every 6-8 squares along main
-  paths; a lamp at each campfire / work area.
+  paths; a lamp at each campfire / work area. Use generator-powered vanilla lamps (Lamp on Pillar, flood lights,
+  outdoor wall lamps; `references/sprites.md`), never `streetlight` posts (`lighting_outdoor_01_3`): a generator
+  never lights them. Every lamp within 20 squares (centre to centre) and 3 levels of a generator; check with
+  `render.py --power` and lint rule `light`.
+- **Generators and campfires go in `power`, not in `entries`.** The mod builds them as working vanilla objects from
+  the layout's `power` section (`docs/layout.md`). Give each generator a tidy pad: a concrete slab, a low wire fence
+  or a building wall on two or three sides, a fuel drum, the generator facing the open side. The pad must be open
+  air (no roof, deck, awning or upper floor above, not inside a closed shed: the exhaust poisons people), off
+  walkways and gate lanes, away from sleeping areas (noise radius 20).
 - **Signage.** A sign at every shop / clinic / HQ entrance, on the outer wall next to the door. Signs facing S or E
   show their face to the default camera; place them on south / east outer walls (sign on the square outside the
   wall) or on north / west inner walls.
