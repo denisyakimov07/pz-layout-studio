@@ -154,6 +154,14 @@ def build(lua_dir, bounds=None):
              for a in to_py(P["AREAS"])]
     for g in to_py(P["GATES"]):
         labels.append({"x": (g["x1"] + g["x2"]) // 2, "y": per["y1"], "z": 0, "text": f"gate {g['id']}"})
+    # anchors (lint rule "reach"): walking starts outside the gates; the shop/locker squares are where players stand
+    anchors = [{"name": f"gate {g['id']}", "x": (g["x1"] + g["x2"]) // 2, "y": per["y1"] - 1, "z": 0, "role": "gate"}
+               for g in to_py(P["GATES"])]
+    cys = to_py(P["CRATE_Y"])
+    anchors += [{"name": "shops north", "x": P["CRATE_X"] + 1, "y": min(cys), "z": 0, "role": "use"},
+                {"name": "shops south", "x": P["CRATE_X"] + 1, "y": max(cys), "z": 0, "role": "use"},
+                {"name": "locker terminal", "x": lk["x"] + 1, "y": lk["y"], "z": 0, "role": "use"},
+                {"name": "HQ upstairs landing", "x": hs["x"], "y": hs["landing"], "z": 1}]
     return {
         "name": "SafeTown plus 0.9.12 (current)",
         "description": "Imported from SafeTown_Plus.lua / SafeTown_PlusBuild.lua by import_safetown_plus.py. "
@@ -162,6 +170,7 @@ def build(lua_dir, bounds=None):
         "bounds": {"x1": bx1, "y1": by1, "x2": bx2, "y2": by2},
         "zones": zones,
         "labels": labels,
+        "anchors": anchors,
         "fills": fills,
         "entries": entries,
     }
