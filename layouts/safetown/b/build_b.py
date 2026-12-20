@@ -171,6 +171,7 @@ SAND = dict(N="carpentry_02_13", W="carpentry_02_12")
 HESCO = ("fencing_01_96", "fencing_01_100", "fencing_01_102")          # filled barrier baskets
 WIRE_N = "fencing_01_108"                                              # razor wire on a north edge
 JERSEY_N = "street_decoration_01_28"                                   # concrete road block on a north edge
+JERSEY_W = "street_decoration_01_29"                                   # the same on a west edge
 
 
 def tower(p, name, fx, fy, land=None, open_edges=(), post=None):
@@ -263,13 +264,30 @@ def perimeter(p):
     for (gx, lane_edge_x) in ((g0 - 1, g0), (g1 + 1, g1 + 1)):
         p.wall_w(lane_edge_x, y1 + 1, SAND["W"], 0, "guard post sandbags, gate lane side")
         p.wall_n(gx, y1 + 2, SAND["N"], 0, "guard post sandbags, south side")
-    # outside: concrete blocks in front of the gate towers, barrier baskets and razor wire along the palisade
-    for x in list(range(g0 - 3, g0)) + list(range(g1 + 1, g1 + 4)):
-        p.wall_n(x, y1 - 2, JERSEY_N, 0, "concrete road block in front of the gate tower")
+    # outside: one low, vaultable line on the north edge of row 11779 (the road edge), the patrol row 11778 and the
+    # gate lane left free. It funnels traffic: the mouth is 7 wide (x 8016-8022) on the road edge, then a concrete
+    # step narrows it to the 5-wide lane at the tower line. Concrete road blocks next to the lane, sandbag bays
+    # (fighting positions, open toward the gate towers) beyond them, razor wire further out; barrier baskets on the
+    # verge in front of the palisade as a second line.
+    yo = y1 - 3                                                   # 11779: road edge row (outer gate-lane row)
+    for x in (g0 - 3, g0 - 2):                                    # 8014-8015 / 8023-8024
+        p.wall_n(x, yo, JERSEY_N, 0, "funnel: concrete road block on the road edge")
+    for x in (g1 + 2, g1 + 3):
+        p.wall_n(x, yo, JERSEY_N, 0, "funnel: concrete road block on the road edge")
+    p.wall_w(g0 - 1, yo, JERSEY_W, 0, "funnel: concrete step toward the lane")      # between 8015 and 8016
+    p.wall_w(g1 + 2, yo, JERSEY_W, 0, "funnel: concrete step toward the lane")      # between 8022 and 8023
+    p.wall_n(g0 - 1, y1 - 2, JERSEY_N, 0, "funnel: concrete road block at the lane mouth")   # 8016, tower line
+    p.wall_n(g1 + 1, y1 - 2, JERSEY_N, 0, "funnel: concrete road block at the lane mouth")   # 8022
+    for x in range(g0 - 6, g0 - 3):                               # sandbag bays 8011-8013 / 8025-8027
+        p.wall_n(x, yo, SAND["N"], 0, "sandbag bay on the road edge")
+    for x in range(g1 + 4, g1 + 7):
+        p.wall_n(x, yo, SAND["N"], 0, "sandbag bay on the road edge")
+    p.wall_w(g0 - 6, yo, SAND["W"], 0, "sandbag bay, outer side")
+    p.wall_w(g1 + 7, yo, SAND["W"], 0, "sandbag bay, outer side")
+    for x in list(range(g0 - 12, g0 - 6)) + list(range(g1 + 7, g1 + 13)):
+        p.wall_n(x, yo, WIRE_N, 0, "razor wire on the road edge")
     for i, x in enumerate(list(range(g0 - 6, g0 - 3)) + list(range(g1 + 4, g1 + 7))):
         p.put(x, y1 - 1, HESCO[i % 3], note="barrier basket in front of the palisade")
-    for x in list(range(g0 - 9, g0 - 3)) + list(range(g1 + 4, g1 + 10)):
-        p.wall_n(x, y1 - 2, WIRE_N, 0, "razor wire in front of the palisade")
     p.label(g0 - 2, y1 - 1, "gate tower W", z=1)
     p.label(g1 + 2, y1 - 1, "gate tower E", z=1)
     p.zone("Gate + gate towers", g0 - 3, y1 - 2, g1 + 3, y1 + 1, COL["gate"])
