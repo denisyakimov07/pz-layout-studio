@@ -158,6 +158,15 @@ def render(layout, store, bounds=None, z="all", grid=0, scale=0.5, zones=True, l
             p = px(cx, cy)
             od.ellipse((p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3), fill=(255, 255, 255, 230))
             _text(od, (p[0] + 5, p[1] - 6), lb["text"], small, (255, 255, 255))
+        for an in layout.get("anchors") or []:
+            if not (x1 <= an["x"] <= x2 and y1 <= an["y"] <= y2):
+                continue
+            cx, cy = iso.to_screen(an["x"] + 0.5, an["y"] + 0.5, an.get("z", 0))
+            p = px(cx, cy)
+            r = max(4, int(10 * scale))
+            od.polygon([(p[0], p[1] - r), (p[0] + r, p[1] + r // 2), (p[0] - r, p[1] + r // 2)],
+                       fill=(90, 230, 120, 230), outline=(20, 60, 30, 255))
+            _text(od, (p[0] + r + 2, p[1] - 6), an.get("name", ""), small, (150, 255, 170))
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
     if title:
         d2 = ImageDraw.Draw(img)

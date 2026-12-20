@@ -5,6 +5,8 @@ from pathlib import Path
 FORMAT = "pzls-layout/1"
 LAYERS = ("floor", "overlay", "wall", "object")
 ENTRY_KEYS = ("x", "y", "z", "sprite", "layer", "note")
+# anchors: squares a player must be able to walk to (lint rule "reach"); gate/spawn anchors are where walking starts
+ANCHOR_ROLES = ("gate", "spawn", "door", "use")
 
 
 class LayoutError(ValueError):
@@ -76,6 +78,17 @@ def validate(d, source="layout"):
         lb["z"] = _int(lb.get("z", 0), f"{source}: labels[{i}].z")
         lb["text"] = str(lb.get("text", ""))
     d["labels"] = labels
+    anchors = d.get("anchors") or []
+    if not isinstance(anchors, list):
+        raise LayoutError(f"{source}: 'anchors' must be a list")
+    for i, an in enumerate(anchors):
+        for k in ("x", "y"):
+            an[k] = _int(an.get(k), f"{source}: anchors[{i}].{k}")
+        an["z"] = _int(an.get("z", 0), f"{source}: anchors[{i}].z")
+        an["name"] = str(an.get("name") or f"anchor{i}")
+        if an.get("role") is not None and an["role"] not in ANCHOR_ROLES:
+            raise LayoutError(f"{source}: anchors[{i}].role must be one of {ANCHOR_ROLES}")
+    d["anchors"] = anchors
     media = d.get("media") or []
     if not isinstance(media, list) or not all(isinstance(m, str) for m in media):
         raise LayoutError(f"{source}: 'media' must be a list of folder paths")
@@ -128,11 +141,13 @@ def _entry_json(e):
 def dumps(d):
     """JSON text with one entry / zone / label per line (diff-friendly)."""
     head = {"format": FORMAT}
-    head.update({k: v for k, v in d.items() if k not in ("entries", "zones", "labels", "fills")})
+    head.update({k: v for k, v in d.items() if k not in ("entries", "zones", "labels", "anchors", "fills")})
     lines = ["{"]
     items = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in head.items()]
-    for key in ("zones", "labels", "fills", "entries"):
+    for key in ("zones", "labels", "anchors", "fills", "entries"):
         lst = d.get(key) or []
+        if key == "anchors" and not lst:
+            continue  # optional: layouts without anchors keep their old text
         if not lst:
             items.append(f"  {json.dumps(key)}: []")
             continue
