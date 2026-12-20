@@ -6,11 +6,15 @@ goes to a server.
 
 Workflow:
 
-1. Claude picks sprites with the catalog (name, facing, wall edge, multi-tile cells).
+1. Claude picks sprites with the catalog (name, facing, wall edge, multi-tile cells, all rotations).
 2. Claude edits a layout JSON (`docs/layout.md`).
 3. Claude renders a PNG (whole area small, then zoomed crops with a coordinate grid) and looks at it (Read tool).
-4. Iterate until it looks right; the owner reviews the renders.
-5. Only approved layouts go to the server (export bridge: next step, see "Roadmap").
+4. Claude runs the linter (`docs/lint.md`): incomplete multi-tile objects, wrong facings, wall objects without a
+   wall, overhanging roofs, wall stubs, unreachable spots; fixes and renders again.
+5. Iterate until it looks right; the owner reviews the renders.
+6. Only approved layouts go to the server (export bridge: next step, see "Roadmap").
+
+The whole loop is written down as a Claude skill: `skill/pz-layout-design/` (see "Claude skill" below).
 
 ## Setup (Windows)
 
@@ -44,6 +48,13 @@ used is extracted once to `cache/sprites/`. `cache/` and `renders/*.png` are git
 .venv\Scripts\python catalog.py sheet walls_garage_01 -o renders\sheets\walls_garage_01.png
 #   contact sheet: each tile on its diamond (yellow = north edge, cyan = west edge), index, wall type,
 #   F<facing>, g<SpriteGridPos>, C = container, name
+.venv\Scripts\python catalog.py variants crafted_05_17                       # every rotation + multi-tile cells
+.venv\Scripts\python catalog.py variants camping_04_0 -o renders\var_tent.png # rotations assembled, arrow = facing
+
+# lint: findings with a fix each (exit 1 on errors); --png draws numbered markers + the list under the picture
+.venv\Scripts\python lint.py layouts\safetown_plus.json
+.venv\Scripts\python lint.py layouts\safetown_plus.json --bounds 8057,11795,8084,11820 --png renders\hq_lint.png --z 0
+.venv\Scripts\python lint.py layouts\safetown_plus.json --rules multitile,facing --json renders\r.json
 
 # importers (demo data)
 .venv\Scripts\python import_safetown_plus.py      # SafeTown 0.9.12 plus compound -> layouts\safetown_plus.json
@@ -60,6 +71,9 @@ OS or network access; unknown game APIs are inert stubs). So `buildMilQueue()` l
 
 ## Claude workflow and conventions
 
+Short version below; the full workflow (brief and zoning, sprite choice, render, lint, owner review, export),
+composition rules and ~40 verified sprites with all rotations are in the skill `skill/pz-layout-design/`.
+
 - Start with `catalog.py sheet <tilesheet>` for any sheet you place from: it shows where each tile stands on its
   square and which way it faces. Re-check `Facing` and `SpriteGridPos` with `catalog.py info` before placing.
 - Walls stand on square edges: WallN on the north edge, WallW on the west edge. South / east walls of a room are
@@ -67,34 +81,46 @@ OS or network access; unknown game APIs are inert stubs). So `buildMilQueue()` l
   the SE corner square.
 - Multi-tile furniture (`SpriteGridPos`): place every cell; one cell alone is a fragment (half a bed, a quarter
   table). `x,y,z` grid positions span levels (flagpoles).
-- Wall-mounted objects (`attachedN/W`, `MoveType = WallObject`, `IsHigh`) need a wall on that side of their
-  square.
+- Wall-mounted objects (`attachedN/W`, `MoveType = WallObject`) need a wall on the side they hang on: facing S
+  hangs on the square's north wall, facing E on its west wall.
+- `Facing` is where the front looks (a chair's sitter, a locker's doors). Tall furniture stands with its back to
+  the wall; seats face their table. Vanilla `crafted_05_18/19` have a wrong Facing in the tiledefs (fixed in
+  `pzls/objects.py`).
 - Render a whole-area overview at `--scale 0.25 --grid 10`, then each area at `--scale 0.5 --grid 5`, then rooms
   with `--z 0 --walls cut`. Read every PNG; fix; render again.
+- Lint before showing anything: `lint.py layout.json` to zero errors, then look at the warnings on
+  `--png` crops. Add `anchors` (gates, counters, stair landings) so the reach check knows what must be walkable.
+
+## Claude skill
+
+`skill/pz-layout-design/` (`SKILL.md` + `references/sprites.md`, `references/commands.md`) teaches Claude the
+workflow and the composition rules. Install: copy the folder to `%USERPROFILE%\.claude\skills\pz-layout-design\`;
+edit it here and copy again.
 
 ## Layout
 
 ```
-render.py, catalog.py                     CLIs
+render.py, catalog.py, lint.py            CLIs
 import_safetown_plus.py, import_outpostplus.py
 pzls/pzpack.py      .pack reader (PZPK v1 + legacy), index cache
 pzls/tiledefs.py    .tiles reader (tdef v1 + legacy), merged properties, wall/layer helpers
 pzls/sprites.py     SpriteStore: lookup across packs, disk + memory cache, scaling, wall cut-away
 pzls/iso.py         projection math and draw order
 pzls/render.py      renderer
-pzls/layout.py      layout JSON load / validate / expand / save
+pzls/layout.py      layout JSON load / validate / expand / save (zones, labels, anchors, fills, entries)
+pzls/objects.py     facings (+ vanilla data fixes), rotations, multi-tile objects, wall edges, corner pieces
+pzls/lint.py        lint rules (World model of a layout + one function per rule)
 pzls/luamini.py     sandboxed Lua 5.1 interpreter for importers
-docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema
+docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema;  docs/lint.md  lint rules
 docs/game-bridge.md how the SafeTown mod applies / removes / exports a layout in game
+skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 tests/              pytest (synthetic packs/tiles + optional checks on the installed game)
 ```
 
-## Roadmap (not in this MVP)
+## Roadmap
 
-- **Linter** (`lint.py`, will plug in after `layout.load` and reuse `SpriteStore.tiledefs`): incomplete
-  multi-tile objects (`SpriteGridPos`), facing that does not match the nearest wall, wall objects without a wall,
-  objects inside walls, duplicate pieces, upper floors without walls under their edge, unknown sprites.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
-- **Claude skill**: the workflow above as a skill that drives catalog -> edit -> render -> review.
+- Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)
+  for the reach check.

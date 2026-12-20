@@ -40,6 +40,14 @@
     {"x": 8020, "y": 11780, "z": 0, "text": "gate ped"},
     {"x": 8050, "y": 11780, "z": 0, "text": "gate car"}
   ],
+  "anchors": [
+    {"x": 8020, "y": 11779, "z": 0, "name": "gate ped", "role": "gate"},
+    {"x": 8050, "y": 11779, "z": 0, "name": "gate car", "role": "gate"},
+    {"x": 8003, "y": 11786, "z": 0, "name": "shops north", "role": "use"},
+    {"x": 8003, "y": 11812, "z": 0, "name": "shops south", "role": "use"},
+    {"x": 8003, "y": 11804, "z": 0, "name": "locker terminal", "role": "use"},
+    {"x": 8072, "y": 11813, "z": 1, "name": "HQ upstairs landing"}
+  ],
   "fills": [
     {"z": 0, "sprite": "blends_natural_01_23", "layer": "floor", "note": "FLOORS grass mode=ifnone", "x1": 7984, "y1": 11764, "x2": 8100, "y2": 11838, "skip": [{"x1": 8000, "y1": 11780, "x2": 8084, "y2": 11822}]},
     {"z": 0, "sprite": "blends_street_01_86", "layer": "floor", "note": "FLOORS asphalt mode=pave", "x1": 7990, "y1": 11764, "x2": 8088, "y2": 11779, "skip": []},

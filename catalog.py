@@ -8,6 +8,10 @@
     python catalog.py sheets <text>                list tilesheet names containing text
     python catalog.py sheet <tilesheet> -o sheet.png [--scale 0.75] [--cols 8]
         contact sheet: every tile of the sheet on its floor diamond, index + key properties under it
+    python catalog.py variants <sprite> [-o variants.png] [--scale 0.5]
+        every rotation of the object the sprite belongs to (same tilesheet + GroupName + CustomName): its Facing, the
+        sprite of each rotation, and for multi-tile objects every cell with its offset; -o renders them side by side,
+        assembled, with an arrow for the facing (where a chair's sitter / a locker's doors look)
 
 --media DIR adds a mod's media folder (its packs and .tiles) to the lookup.
 """
@@ -196,6 +200,111 @@ def cmd_sheet(store, sheet, out, scale, cols):
     return 0
 
 
+def _variant_lines(ix, sprite):
+    from pzls.objects import cells_text, display_name
+
+    props = ix.td.get(sprite)
+    vs = ix.variants(sprite)
+    head = f"{sprite}: {display_name(props) or '-'}"
+    if not vs:
+        inst = ix.instance(sprite)
+        if inst and ix.is_multi(sprite):
+            return [head + " (no Facing: one rotation)", "  cells: " + cells_text(ix.cells(inst[0]))], vs
+        return [head + " (no Facing, single tile: nothing to rotate)"], vs
+    lines = [head + f" - {len(vs)} rotation(s)"]
+    for v in vs:
+        mark = "  <- this" if v["this"] else ""
+        if v["cells"]:
+            xs = [p[0] for p in v["cells"]]
+            ys = [p[1] for p in v["cells"]]
+            size = f"{max(xs) - min(xs) + 1}x{max(ys) - min(ys) + 1}"
+            lines.append(f"  faces {v['facing']}: {size} cells {cells_text(v['cells'])}{mark}")
+        else:
+            lines.append(f"  faces {v['facing']}: {v['sprites'][0]}{mark}")
+    return lines, vs
+
+
+def cmd_variants(store, sprite, out, scale):
+    from pzls.objects import DIRS, ObjectIndex
+
+    if sprite not in store.tiledefs.props:
+        print(f"{sprite}: not in any .tiles file (try: catalog.py search <text>)")
+        return 1
+    ix = ObjectIndex(store.tiledefs)
+    lines, vs = _variant_lines(ix, sprite)
+    print("\n".join(lines))
+    if not out:
+        return 0
+    from PIL import Image, ImageDraw
+
+    from pzls import layout as L
+    from pzls.render import render
+
+    if not vs:
+        inst = ix.instance(sprite)
+        cells = ix.cells(inst[0]) if inst else {(0, 0, 0): sprite}
+        vs = [{"facing": None, "cells": cells, "sprites": list(cells.values()), "this": True}]
+    ox, oy = 10, 10
+    tiles = []
+    for v in vs:
+        cells = v["cells"] or {(0, 0, 0): v["sprites"][0]}
+        xs, ys = [p[0] for p in cells], [p[1] for p in cells]
+        entries = [{"x": ox + p[0], "y": oy + p[1], "z": p[2], "sprite": n, "layer": "object"}
+                   for p, n in cells.items()]
+        b = (ox + min(xs) - 1, oy + min(ys) - 1, ox + max(xs) + 1, oy + max(ys) + 1)
+        lay = L.validate({"name": v["facing"] and f"faces {v['facing']}" or sprite,
+                          "fills": [{"x1": b[0], "y1": b[1], "x2": b[2], "y2": b[3], "z": 0,
+                                     "sprite": "blends_natural_01_64", "layer": "floor"}],
+                          "entries": entries}, "variants")
+        img, st = render(lay, store, bounds=b, scale=scale, grid=0, zones=False, labels=False, title=False)
+        img = img.convert("RGB")
+        d = ImageDraw.Draw(img)
+        o = st["origin"]
+
+        def px(x, y):
+            sx, sy = iso.to_screen(x, y, 0)
+            return (sx - o["left"]) * o["scale"], (sy - o["top"]) * o["scale"] + o["title_h"]
+
+        if v["facing"] in DIRS:
+            # arrow on the floor from the object's centre out of its front side
+            cx, cy = ox + (min(xs) + max(xs) + 1) / 2, oy + (min(ys) + max(ys) + 1) / 2
+            dx, dy = DIRS[v["facing"]]
+            hx, hy = (max(xs) - min(xs) + 1) / 2, (max(ys) - min(ys) + 1) / 2
+            a = px(cx + dx * hx, cy + dy * hy)
+            e = px(cx + dx * (hx + 0.9), cy + dy * (hy + 0.9))
+            d.line([a, e], fill=(255, 60, 60), width=max(2, int(6 * scale)))
+            d.ellipse((e[0] - 6, e[1] - 6, e[0] + 6, e[1] + 6), fill=(255, 60, 60))
+        tiles.append((img, v))
+    font = _font(15)
+    measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    cols = []
+    for img, v in tiles:
+        cells = v["cells"] or {(0, 0, 0): v["sprites"][0]}
+        cap = [(f"faces {v['facing']}" if v["facing"] else "one rotation") + ("  (this)" if v["this"] else "")]
+        for p, n in sorted(cells.items(), key=lambda c: (c[0][2], c[0][1], c[0][0]))[:9]:
+            cap.append(f"+{p[0]},{p[1]}" + (f",+{p[2]}" if p[2] else "") + f" {n}")
+        width = max([img.width] + [int(measure.textlength(t, font=font)) + 4 for t in cap])
+        cols.append((img, v, cap, width))
+    cap_h = 4 + 18 * max(len(c[2]) for c in cols)
+    W = sum(c[3] for c in cols) + 10 * (len(cols) + 1)
+    H = max(c[0].height for c in cols) + cap_h + 44
+    sheet = Image.new("RGB", (max(W, int(measure.textlength(lines[0], font=_font(17))) + 20), H), (50, 54, 50))
+    d = ImageDraw.Draw(sheet)
+    d.text((10, 8), lines[0], fill=(240, 240, 240), font=_font(17))
+    x = 10
+    for img, v, cap, width in cols:
+        sheet.paste(img, (x + (width - img.width) // 2, 34))
+        y = 34 + img.height + 4
+        for i, t in enumerate(cap):
+            col = ((255, 240, 120) if v["this"] else (230, 230, 230)) if i == 0 else (200, 210, 200)
+            d.text((x, y + 18 * i + (2 if i else 0)), t, fill=col, font=font)
+        x += width + 10
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    sheet.save(out)
+    print(f"{out}: {sheet.width}x{sheet.height} px, {len(tiles)} rotation(s)")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--media", action="append", default=[], help="extra mod media folder")
@@ -212,6 +321,10 @@ def main(argv=None):
     s.add_argument("-o", "--out", required=True)
     s.add_argument("--scale", type=float, default=0.75)
     s.add_argument("--cols", type=int, default=0)
+    s = sub.add_parser("variants")
+    s.add_argument("sprite")
+    s.add_argument("-o", "--out")
+    s.add_argument("--scale", type=float, default=0.5)
     a = ap.parse_args(argv)
     store = SpriteStore(media_dirs=a.media)
     if a.cmd == "search":
@@ -220,6 +333,8 @@ def main(argv=None):
         cmd_info(store, a.names)
     elif a.cmd == "sheets":
         cmd_sheets(store, a.text)
+    elif a.cmd == "variants":
+        return cmd_variants(store, a.sprite, a.out, a.scale)
     else:
         return cmd_sheet(store, a.sheet, a.out, a.scale, a.cols)
     return 0
