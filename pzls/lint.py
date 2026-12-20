@@ -346,8 +346,8 @@ def rule_wallmount(w):
         ok = "wall" in kinds
         if "WallObjectAllowDoorframe" in o.props and "doorframe" in kinds:
             ok = True
-        if o.props.get("MoveType") == "WindowObject" and "window" in kinds:
-            ok = True
+        if o.props.get("MoveType") in ("WindowObject", "Window") and "window" in kinds:
+            ok = True           # curtains / blinds (WindowObject) and the glass window itself (Window) fill a frame
         if ok:
             continue
         hanging = not is_solid(o.props)

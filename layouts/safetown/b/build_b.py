@@ -743,6 +743,63 @@ def motor_pool(p):
     p.zone("Service yard (incinerator)", 8036, 11784, 8040, 11788, COL["service"])
 
 
+# ================================================================================================ clinic
+WHITE = dict(N="walls_exterior_house_01_33", W="walls_exterior_house_01_32", NW="walls_exterior_house_01_34",
+             SE="walls_exterior_house_01_35", doorN="walls_exterior_house_01_43", doorW="walls_exterior_house_01_42",
+             winN="walls_exterior_house_01_41", winW="walls_exterior_house_01_40")   # white siding (clinic)
+C.KITS["white"] = WHITE
+MED = "location_community_medical_01_%d"
+
+
+def clinic(p):
+    """Clinic 8000-8006 x 11795-11800 in white siding with a flat roof, door E (y 11798) onto the west alley, a
+    lit MEDICAL sign beside it. Ward along the north wall: three medical beds with bedside drawers, an IV stand and
+    the scales. Treatment corner along the south wall: exam bed, tool trolley, drawers; the medic's desk by the door.
+    Windows every 2-3 squares on the S and E facades (the sides the camera sees)."""
+    x1, y1, x2, y2 = 8000, 11795, 8006, 11800
+    p.room(x1, y1, x2, y2, "white", floor="floors_interior_tilesandwood_01_16", doors=[("E", 11798)],
+           windows=[("N", 8003), ("W", 11797), ("E", 11796), ("E", 11800), ("S", 8001), ("S", 8004)], note="clinic")
+    p.put(x2 + 1, 11798, DOOR["whiteW"], layer="wall", note="clinic door")
+    roof(p, x1, y1, x2, y2, ROOF["clinic"], "clinic")
+    p.put(x2 + 1, 11797, MED % 54, note="MEDICAL sign (lit) on the clinic's east facade")
+    # ward
+    for x in (8000, 8002, 8004):
+        p.cells(x, 11795, [MED % 17, MED % 16], "ward: medical bed")
+    for x in (8001, 8003):
+        p.put(x, 11795, MED % 37, note="ward: bedside drawers", face="S")
+    p.put(8005, 11795, MED % 25, note="ward: IV stand")
+    p.put(8006, 11795, MED % 9, note="scales")
+    p.put(8006, 11795, MED % 29, note="eye test poster on the N wall")
+    # treatment corner + medic's desk
+    p.cells(8000, 11800, [MED % 74, MED % 75], "exam bed")
+    p.put(8000, 11798, MED % 12, note="organs poster on the W wall")
+    p.put(8002, 11800, MED % 51, note="tool trolley, faces N", face="N")
+    p.put(8003, 11800, MED % 39, note="drawers, face N", face="N")
+    p.cells(8006, 11799, ["location_business_office_generic_01_14", "location_business_office_generic_01_13"],
+            "medic's desk, faces W")
+    p.put(8005, 11799, "furniture_seating_indoor_01_49", note="medic's chair, faces E to the desk", face="E")
+    p.label(8003, 11797, "CLINIC")
+    p.anchor(8006, 11798, "clinic door (inside)", "use")
+    p.zone("Clinic", x1, y1, x2, y2, COL["clinic"])
+
+
+# window panes: every window frame a room() put up gets a closable glass window (the bridge makes an IsoWindow of
+# it); without one the frame is an open hole anyone can climb through
+WINDOW_OBJ = {"N": "fixtures_windows_01_1", "W": "fixtures_windows_01_0"}
+
+
+def glaze(p):
+    frames = {}
+    for kit in C.KITS.values():
+        for side in ("N", "W"):
+            if "win" + side in kit:
+                frames[kit["win" + side]] = side
+    for e in list(p.d["entries"]):
+        side = frames.get(e["sprite"])
+        if side:
+            p.put(e["x"], e["y"], WINDOW_OBJ[side], z=e.get("z", 0), layer="wall", note="window (glass)")
+
+
 # ================================================================================================ the rest
 def concept_rest(p, store):
     """Concept B outside zone 1, as in build_concepts.concept_b (same coordinates), minus what zone 1 replaces."""
@@ -752,12 +809,7 @@ def concept_rest(p, store):
     p.fill(8008, 11794, 8009, 11824, G["gravel"], note="west alley")
     p.fill(8031, 11795, 8032, 11824, G["gravel"], note="east alley")
     p.fill(7999, 11823, 8040, 11824, G["gravel"], note="south ring lane")
-    # W: clinic + barracks off the west alley, garden in the SW corner
-    p.room(8000, 11795, 8006, 11800, "wood", floor=G["floor_in"], doors=[("E", 11798)],
-           windows=[("W", 11797), ("N", 8003)], note="clinic")
-    for x in (8000, 8002, 8004):
-        p.multi(x, 11796, "bedS", store=store)
-    p.obj(8006, 11795, "drawersS")
+    # W: barracks off the west alley, garden in the SW corner
     p.room(8000, 11803, 8006, 11810, "prefab", floor=G["floor_in"], doors=[("E", 11806)],
            windows=[("W", 11805), ("W", 11808)], note="barracks")
     for x in (8000, 8002, 8004, 8006):
@@ -785,7 +837,6 @@ def concept_rest(p, store):
     p.obj(8040, 11817, "pallet")
     p.obj(8040, 11818, "pallet")
     p.obj(8034, 11820, "barrel")
-    p.zone("Clinic", 8000, 11795, 8006, 11800, COL["clinic"])
     p.zone("Barracks", 8000, 11803, 8006, 11810, COL["barracks"])
     p.zone("Caravan rest", 8033, 11797, 8040, 11810, COL["rest"])
     p.zone("Garden", 8000, 11813, 8006, 11821, COL["workshop"])
@@ -818,6 +869,8 @@ def build(store):
     motor_pool(p)
     market_square(p)
     hq(p, store)
+    clinic(p)
+    glaze(p)
     shops = []
     for side, stalls in (("W", W_STALLS), ("E", E_STALLS)):
         for (theme, ids), r0 in zip(stalls, STALL_ROWS):
