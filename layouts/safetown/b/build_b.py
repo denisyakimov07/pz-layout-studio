@@ -185,10 +185,10 @@ def gate_street(p):
     p.fill(8017, 11782, 8021, 11796, PAVE, note="gate street: carriageway (axis)")
     p.fill(8022, 11789, 8024, 11791, PAVE, note="driveway into the motor pool (3 wide)")
     p.fill(8014, 11786, 8014, 11796, BRICK, note="gate street: W sidewalk widened along the bar terrace")
-    # the gate itself (gate towers, guard posts, barriers) is in perimeter(); flood lights beside the guard posts
-    # light the gate lane and the approach outside
-    p.flood(8015, 11783, "N", "gate W (beside guard post g1)")
-    p.flood(8023, 11783, "N", "gate E (beside guard post g2)")
+    # the gate itself (gate towers with the guard posts g1 / g2 on their decks, barriers) is in perimeter(); flood
+    # lights beside the gate lane light it and the approach outside
+    p.flood(8015, 11783, "N", "gate W (beside the old ground post g1)")
+    p.flood(8023, 11783, "N", "gate E (beside the old ground post g2)")
     p.cells(8011, 11782, NOTE_S, "arrival notice board on the palisade, W of the gate tower (faces the street)")
     # one pair of lamps on the sidewalk edges, the square's corner lamps take over from y 11797
     p.pillar(8015, 11787, "E", "gate street W")
@@ -196,11 +196,7 @@ def gate_street(p):
     for y in (11788, 11791):
         p.put(8015, y, PLANTER2, note="street planter, frames the bar terrace entrance")
     p.label(8019, 11781, "GATE (5, cars)", anchor="gate")
-    p.label(8016, 11783, "g1", anchor="guard g1")
-    p.label(8022, 11783, "g2", anchor="guard g2")
     p.anchor(8019, 11781, "gate (outside)", "gate")
-    p.anchor(8016, 11783, "guard g1")
-    p.anchor(8022, 11783, "guard g2")
     p.zone("Gate street", 8015, 11782, 8023, 11794, COL["street"])
 
 
@@ -249,7 +245,8 @@ def stairs_w(p, x_land, y, note):
 def perimeter(p):
     """Log palisade round the 44x44 yard, the mod's four corner towers, and a defended 5-wide gate: two gate towers
     straddle the palisade either side of the opening with log wing walls along the gate lane (a short barbican),
-    sandbagged guard posts g1 / g2 just inside, a line of concrete blocks, filled barrier baskets and razor wire in
+    the guard posts g1 / g2 on the gate-tower decks (2026-12-21; they stood on the ground just inside before, their
+    sandbags stay), a line of concrete blocks, filled barrier baskets and razor wire in
     front of the palisade either side. The gate lane (x 8017-8021, y 11779-11783, SafeTown_Layout.gate) stays free."""
     x1, y1, x2, y2 = OX, OY, OX + S - 1, OY + S - 1          # interior 7998-8041 x 11782-11825
     g0, g1 = GATE
@@ -302,7 +299,8 @@ def perimeter(p):
         p.wall_w(g1 + 1, y, PAL["W"], 0, "gate wing wall E (lines the gate lane)")
     p.put(g0, y1, PAL["SE"], layer="wall", note="gate post W", edge="SE")
     p.put(g1 + 1, y1, PAL["SE"], layer="wall", note="gate post E", edge="SE")
-    # guard posts g1 / g2 (mod: gateStart-1 / gateEnd+1, oy+1): sandbags on the lane side and the south side
+    # the old ground guard posts (mod built-in: gateStart-1 / gateEnd+1, oy+1; g1 / g2 are on the gate-tower decks
+    # since 2026-12-21): their sandbags on the lane side and the south side stay
     for (gx, lane_edge_x) in ((g0 - 1, g0), (g1 + 1, g1 + 1)):
         p.wall_w(lane_edge_x, y1 + 1, SAND["W"], 0, "guard post sandbags, gate lane side")
         p.wall_n(gx, y1 + 2, SAND["N"], 0, "guard post sandbags, south side")
@@ -330,8 +328,13 @@ def perimeter(p):
         p.wall_n(x, yo, WIRE_N, 0, "razor wire on the road edge")
     for i, x in enumerate(list(range(g0 - 6, g0 - 3)) + list(range(g1 + 4, g1 + 7))):
         p.put(x, y1 - 1, HESCO[i % 3], note="barrier basket in front of the palisade")
-    p.label(g0 - 2, y1 - 1, "gate tower W", z=1)
-    p.label(g1 + 2, y1 - 1, "gate tower E", z=1)
+    # guard posts g1 / g2 on the gate-tower deck centres (2026-12-21, were on the ground at 8016 / 8022 x 11783):
+    # SafeTown's portal preset makes a g* post above the ground a "tower" post (deck leash, like t1..t4); the reach
+    # anchors check the stairs lead up to them
+    p.label(g0 - 2, y1 - 1, "gate tower W: g1 post", z=1, anchor="guard g1")
+    p.label(g1 + 2, y1 - 1, "gate tower E: g2 post", z=1, anchor="guard g2")
+    p.anchor(g0 - 2, y1 - 1, "guard g1", z=1)
+    p.anchor(g1 + 2, y1 - 1, "guard g2", z=1)
     p.zone("Gate + gate towers", g0 - 3, y1 - 2, g1 + 3, y1 + 1, COL["gate"])
 
 
