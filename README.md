@@ -59,6 +59,13 @@ used is extracted once to `cache/sprites/`. `cache/` and `renders/*.png` are git
 .venv\Scripts\python lint.py layouts\safetown_plus.json --bounds 8057,11795,8084,11820 --png renders\hq_lint.png --z 0
 .venv\Scripts\python lint.py layouts\safetown_plus.json --rules multitile,facing --json renders\r.json
 
+# mapref: decode a rectangle of the vanilla B42 map into a layout (then render it like any layout), or search the map
+.venv\Scripts\python mapref.py --rect 8160,11680,8200,11700 --levels 0-1 -o renders\refs\strip.json
+.venv\Scripts\python render.py renders\refs\strip.json -o renders\refs\strip.png --scale 0.5 --grid 5
+.venv\Scripts\python mapref.py --find-room clothesstore --near 8171,11686 --radius 500   # rooms, grouped by building
+.venv\Scripts\python mapref.py --find-sprite street_trafficlines --near 8171,11686 --squares
+#   --zones ParkingStall,Mannequin (objects.lua zones to draw), --room-zones, --map <folder>; one label per room name
+
 # importers (demo data)
 .venv\Scripts\python import_safetown_plus.py      # SafeTown 0.9.12 plus compound -> layouts\safetown_plus.json
 .venv\Scripts\python -I import_outpostplus.py     # old SafeTownOutpostPlus mod -> layouts\outpostplus_original.json
@@ -71,6 +78,23 @@ The importers run the mods' own Lua data code in `pzls/luamini.py`, a small sand
 OS or network access; unknown game APIs are inert stubs). So `buildMilQueue()` loops and the SafeTown builder's
 `wallPieces()` / `propPieces()` expand exactly as in game. Run the importer of untrusted mod folders with
 `python -I`.
+
+## SafeTown shop row and vanilla references
+
+- `mapref.py` reads the game's own map (`media/maps/Muldraugh, KY`, read-only) and writes any rectangle as a layout
+  JSON, so real shops, car parks and gardens can be rendered and copied. `renders/**/*.json` it writes are git-ignored:
+  regenerate them. `docs/vanilla-refs.md` is the sprite cheat-sheet built from seven such places (strip mall fronts,
+  parking, garden, dressed mannequins).
+- `layouts/safetown/shoprow/` holds the shop-row redesign on the 56 x 56 shell, brief and open points in
+  `docs/safetown-shoprow.md`: **A, strip mall (chosen)** `build_stripmall.py` -> `stripmall.json`; B, boardwalk (kept
+  for history) `build_boardwalk.py` -> `boardwalk.json`. Each generator also writes `*_preview.json` (render only).
+  The layouts carry a top-level `mannequins` list the SafeTown bridge uses to dress them (`docs/layout.md`).
+
+```powershell
+.venv\Scripts\python layouts\safetown\shoprow\build_stripmall.py          # writes stripmall.json + stripmall_preview.json
+.venv\Scripts\python lint.py layouts\safetown\shoprow\stripmall.json       # 0 errors expected
+.venv\Scripts\python render.py layouts\safetown\shoprow\stripmall_preview.json -o renders\shoprow\stripmall_overview_game.png --bounds 7984,11772,8056,11846 --scale 0.35 --no-zones --no-labels
+```
 
 ## Claude workflow and conventions
 
@@ -112,7 +136,7 @@ edit it here and copy again.
 ## Layout
 
 ```
-render.py, catalog.py, lint.py            CLIs
+render.py, catalog.py, lint.py, mapref.py CLIs
 import_safetown_plus.py, import_outpostplus.py
 pzls/pzpack.py      .pack reader (PZPK v1 + legacy), index cache
 pzls/tiledefs.py    .tiles reader (tdef v1 + legacy), merged properties, wall/layer helpers
@@ -126,10 +150,13 @@ pzls/power.py       power section: generator sprites by item / facing, 20-square
 pzls/luamini.py     sandboxed Lua 5.1 interpreter for importers
 docs/formats.md     game file formats found;  docs/layout.md  layout JSON schema;  docs/lint.md  lint rules
 docs/game-bridge.md how the SafeTown mod applies / removes / exports a layout in game
+docs/safetown-shoprow.md    SafeTown shop row (strip mall A chosen, boardwalk B history), 56 shell, open points
+docs/vanilla-refs.md        sprite cheat-sheet from real map references (mapref.py)
 docs/safetown-concepts.md  SafeTown redesign: zoning concepts A/B/C compared, mod anchors + config, migration plan
 skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to install)
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
+layouts/safetown/shoprow/   build_stripmall.py -> stripmall.json (chosen), build_boardwalk.py -> boardwalk.json (history)
 layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge, with the clear[] migration rects) +
                             safetown_b_preview.json (adds the real ground round the site and the mod's own counters /
                             terminal / incinerator, render only): concept B in detail

@@ -101,3 +101,33 @@ sign `location_community_medical_01_80/81`) never take generator power.
 
 Python API: `pzls.layout.load / validate / expand / save`, `pzls.render.render(layout, SpriteStore(...))`,
 `pzls.power` (coverage helpers).
+
+Extra keys for the SafeTown bridge (optional; the renderer and `lint.py` ignore them, the mod reads them, see
+[game-bridge.md](game-bridge.md)). They are kept when a layout is loaded and saved:
+
+`mannequins` (top level list): which vanilla outfit the mod puts on each placed mannequin. The sprite alone cannot
+dress it (see [vanilla-refs.md](vanilla-refs.md)), so the entry list places the mannequin and this list dresses it.
+
+```json
+"mannequins": [
+  {"store": "Food", "shop": "food", "x": 8003, "y": 11787, "z": 0, "sprite": "location_shop_mall_01_73",
+   "script": "FemaleBlack01", "outfit": ["Base.Hat_ChefHat", "Base.Jacket_Chef", "Base.Apron_White"]}
+]
+```
+
+| key | meaning |
+|---|---|
+| `store`, `shop` | the store (unit) the mannequin stands in and the shop id of the counter it advertises |
+| `x`, `y`, `z` | the square; the mannequin sprite is also an ordinary entry on that square (on top of a Mannequin Stand) |
+| `sprite` | the mannequin sprite placed there (pose / rotation) |
+| `script` | the mannequin script (`FemaleBlack01`, `MaleBlack03`, ...) the game derives from the sprite |
+| `outfit[]` | full item types (`Base.Jacket_Chef`, ...) of the clothes to wear; vanilla items only |
+
+`mod_config` (top level object, as in [safetown-concepts.md](safetown-concepts.md)): the proposed
+`SafeTown_Config.lua` values. Keys used by the 56 shell (`layouts/safetown/shoprow/`): `OutpostX`, `OutpostY`,
+`OutpostZ` (the NW corner of the interior, 7992,11782,0), `OutpostSize` (56, so the interior is 7992-8047 x
+11782-11837), `GateWidth` (5; the gate stays at x 8017-8021), `ZoneX1/Y1/X2/Y2` (proposed NonPvp zone
+7977..8063 x 11764..11853) with `ZoneNote`, `IncineratorX/Y/Z`, `WorkerHomeX/Y/Z`, `LockerX/Y/Z`, `LockerFacing`,
+`GuardCount`, `Towers`, `PatrolCount` and `live_shops` (one `{id, crate {x, y, z, facing}, stall}` per shop: the
+counter square and the stall name). `mod_anchors` (name -> position) carries the matching key points: shops, gate,
+guards, incinerator, locker, spawn, worker home.
