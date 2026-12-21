@@ -17,7 +17,7 @@
       {"x": 8036, "y": 11803, "z": 0, "note": "caravan rest campfire"}
     ]
   },
-  "mod_anchors": {"shop 1": {"x": 8012, "y": 11799, "z": 0, "facing": "E"}, "shop 2": {"x": 8028, "y": 11807, "z": 0, "facing": "W"}, "shop 3": {"x": 8028, "y": 11799, "z": 0, "facing": "W"}, "shop 4": {"x": 8012, "y": 11807, "z": 0, "facing": "E"}, "shop 5": {"x": 8012, "y": 11805, "z": 0, "facing": "E"}, "shop 6": {"x": 8012, "y": 11800, "z": 0, "facing": "E"}, "shop 7": {"x": 8012, "y": 11801, "z": 0, "facing": "E"}, "shop 8": {"x": 8012, "y": 11803, "z": 0, "facing": "E"}, "shop 9": {"x": 8028, "y": 11800, "z": 0, "facing": "W"}, "shop 10": {"x": 8012, "y": 11808, "z": 0, "facing": "E"}, "shop 11": {"x": 8012, "y": 11809, "z": 0, "facing": "E"}, "shop 12": {"x": 8028, "y": 11803, "z": 0, "facing": "W"}, "shop 13": {"x": 8028, "y": 11804, "z": 0, "facing": "W"}, "shop 14": {"x": 8012, "y": 11804, "z": 0, "facing": "E"}, "shop 15": {"x": 8028, "y": 11801, "z": 0, "facing": "W"}, "shop 16": {"x": 8028, "y": 11808, "z": 0, "facing": "W"}, "shop 17": {"x": 8028, "y": 11809, "z": 0, "facing": "W"}, "shop 18": {"x": 8028, "y": 11805, "z": 0, "facing": "W"}, "gate": {"x": 8019, "y": 11781, "z": 0}, "guard g1": {"x": 8016, "y": 11783, "z": 0}, "guard g2": {"x": 8022, "y": 11783, "z": 0}, "guard t1 NW": {"x": 7997, "y": 11781, "z": 1}, "guard t2 NE": {"x": 8042, "y": 11781, "z": 1}, "guard t3 SW": {"x": 7997, "y": 11826, "z": 1}, "guard t4 SE": {"x": 8042, "y": 11826, "z": 1}, "incinerator": {"x": 8038, "y": 11785, "z": 0}, "incinerator stand": {"x": 8038, "y": 11786, "z": 0}, "locker": {"x": 8020, "y": 11815, "z": 0, "facing": "N"}, "spawn": {"x": 8016, "y": 11798, "z": 0}, "worker home": {"x": 8036, "y": 11787, "z": 0}},
+  "mod_anchors": {"shop 1": {"x": 8012, "y": 11799, "z": 0, "facing": "E"}, "shop 2": {"x": 8028, "y": 11807, "z": 0, "facing": "W"}, "shop 3": {"x": 8028, "y": 11799, "z": 0, "facing": "W"}, "shop 4": {"x": 8012, "y": 11807, "z": 0, "facing": "E"}, "shop 5": {"x": 8012, "y": 11805, "z": 0, "facing": "E"}, "shop 6": {"x": 8012, "y": 11800, "z": 0, "facing": "E"}, "shop 7": {"x": 8012, "y": 11801, "z": 0, "facing": "E"}, "shop 8": {"x": 8012, "y": 11803, "z": 0, "facing": "E"}, "shop 9": {"x": 8028, "y": 11800, "z": 0, "facing": "W"}, "shop 10": {"x": 8012, "y": 11808, "z": 0, "facing": "E"}, "shop 11": {"x": 8012, "y": 11809, "z": 0, "facing": "E"}, "shop 12": {"x": 8028, "y": 11803, "z": 0, "facing": "W"}, "shop 13": {"x": 8028, "y": 11804, "z": 0, "facing": "W"}, "shop 14": {"x": 8012, "y": 11804, "z": 0, "facing": "E"}, "shop 15": {"x": 8028, "y": 11801, "z": 0, "facing": "W"}, "shop 16": {"x": 8028, "y": 11808, "z": 0, "facing": "W"}, "shop 17": {"x": 8028, "y": 11809, "z": 0, "facing": "W"}, "shop 18": {"x": 8028, "y": 11805, "z": 0, "facing": "W"}, "gate": {"x": 8019, "y": 11781, "z": 0}, "guard g1": {"x": 8015, "y": 11781, "z": 1}, "guard g2": {"x": 8023, "y": 11781, "z": 1}, "guard t1 NW": {"x": 7997, "y": 11781, "z": 1}, "guard t2 NE": {"x": 8042, "y": 11781, "z": 1}, "guard t3 SW": {"x": 7997, "y": 11826, "z": 1}, "guard t4 SE": {"x": 8042, "y": 11826, "z": 1}, "incinerator": {"x": 8038, "y": 11785, "z": 0}, "incinerator stand": {"x": 8038, "y": 11786, "z": 0}, "locker": {"x": 8020, "y": 11815, "z": 0, "facing": "N"}, "spawn": {"x": 8016, "y": 11798, "z": 0}, "worker home": {"x": 8036, "y": 11787, "z": 0}},
   "mod_config": {"OutpostX": 7998, "OutpostY": 11782, "OutpostZ": 0, "OutpostSize": 44, "GateWidth": 5, "ZoneX1": 7983, "ZoneY1": 11764, "ZoneX2": 8057, "ZoneY2": 11841, "IncineratorX": 8038, "IncineratorY": 11785, "IncineratorZ": 0, "WorkerHomeX": 8036, "WorkerHomeY": 11787, "WorkerHomeZ": 0, "LockerX": 8020, "LockerY": 11815, "LockerZ": 0, "LockerFacing": "N", "GuardCount": 6, "Towers": true, "PatrolCount": 4, "live_shops": [{"id": "firearms", "crate": {"x": 8012, "y": 11799, "z": 0, "facing": "E"}, "stall": "Guns"}, {"id": "medical", "crate": {"x": 8028, "y": 11807, "z": 0, "facing": "W"}, "stall": "Services"}, {"id": "food", "crate": {"x": 8028, "y": 11799, "z": 0, "facing": "W"}, "stall": "Food"}, {"id": "tools", "crate": {"x": 8012, "y": 11807, "z": 0, "facing": "E"}, "stall": "Hardware"}, {"id": "bags", "crate": {"x": 8012, "y": 11805, "z": 0, "facing": "E"}, "stall": "Gear"}, {"id": "ammo", "crate": {"x": 8012, "y": 11800, "z": 0, "facing": "E"}, "stall": "Guns"}, {"id": "gunparts", "crate": {"x": 8012, "y": 11801, "z": 0, "facing": "E"}, "stall": "Guns"}, {"id": "melee", "crate": {"x": 8012, "y": 11803, "z": 0, "facing": "E"}, "stall": "Gear"}, {"id": "kitchen", "crate": {"x": 8028, "y": 11800, "z": 0, "facing": "W"}, "stall": "Food"}, {"id": "building", "crate": {"x": 8012, "y": 11808, "z": 0, "facing": "E"}, "stall": "Hardware"}, {"id": "electronics", "crate": {"x": 8012, "y": 11809, "z": 0, "facing": "E"}, "stall": "Hardware"}, {"id": "clothing", "crate": {"x": 8028, "y": 11803, "z": 0, "facing": "W"}, "stall": "Clothes"}, {"id": "accessories", "crate": {"x": 8028, "y": 11804, "z": 0, "facing": "W"}, "stall": "Clothes"}, {"id": "armor", "crate": {"x": 8012, "y": 11804, "z": 0, "facing": "E"}, "stall": "Gear"}, {"id": "outdoors", "crate": {"x": 8028, "y": 11801, "z": 0, "facing": "W"}, "stall": "Food"}, {"id": "books", "crate": {"x": 8028, "y": 11808, "z": 0, "facing": "W"}, "stall": "Services"}, {"id": "vehicle", "crate": {"x": 8028, "y": 11809, "z": 0, "facing": "W"}, "stall": "Services"}, {"id": "misc", "crate": {"x": 8028, "y": 11805, "z": 0, "facing": "W"}, "stall": "Clothes"}]},
   "zones": [
     {"z": 0, "name": "Patrol loop", "x1": 7994, "y1": 11778, "x2": 8045, "y2": 11829, "color": "#ef4444"},
@@ -42,11 +42,9 @@
     {"x": 8042, "y": 11781, "z": 1, "text": "t2 post"},
     {"x": 7997, "y": 11826, "z": 1, "text": "t3 post"},
     {"x": 8042, "y": 11826, "z": 1, "text": "t4 post"},
-    {"x": 8015, "y": 11781, "z": 1, "text": "gate tower W"},
-    {"x": 8023, "y": 11781, "z": 1, "text": "gate tower E"},
+    {"x": 8015, "y": 11781, "z": 1, "text": "gate tower W: g1 post"},
+    {"x": 8023, "y": 11781, "z": 1, "text": "gate tower E: g2 post"},
     {"x": 8019, "y": 11781, "z": 0, "text": "GATE (5, cars)"},
-    {"x": 8016, "y": 11783, "z": 0, "text": "g1"},
-    {"x": 8022, "y": 11783, "z": 0, "text": "g2"},
     {"x": 8005, "y": 11789, "z": 0, "text": "BAR Last Stop"},
     {"x": 8012, "y": 11789, "z": 0, "text": "terrace"},
     {"x": 8026, "y": 11787, "z": 0, "text": "car bay 1"},
@@ -93,9 +91,9 @@
     {"x": 8040, "y": 11814, "z": 0, "text": "G4"}
   ],
   "anchors": [
+    {"x": 8015, "y": 11781, "z": 1, "name": "guard g1"},
+    {"x": 8023, "y": 11781, "z": 1, "name": "guard g2"},
     {"x": 8019, "y": 11781, "z": 0, "name": "gate (outside)", "role": "gate"},
-    {"x": 8016, "y": 11783, "z": 0, "name": "guard g1"},
-    {"x": 8022, "y": 11783, "z": 0, "name": "guard g2"},
     {"x": 8010, "y": 11789, "z": 0, "name": "bar front door (inside)", "role": "use"},
     {"x": 8001, "y": 11786, "z": 0, "name": "bar kitchen", "role": "use"},
     {"x": 8038, "y": 11786, "z": 0, "name": "incinerator stand", "role": "use"},
@@ -520,8 +518,8 @@
     {"x": 8025, "y": 11781, "z": 0, "sprite": "fencing_01_96", "note": "barrier basket in front of the palisade"},
     {"x": 8026, "y": 11781, "z": 0, "sprite": "fencing_01_100", "note": "barrier basket in front of the palisade"},
     {"x": 8027, "y": 11781, "z": 0, "sprite": "fencing_01_102", "note": "barrier basket in front of the palisade"},
-    {"x": 8015, "y": 11783, "z": 0, "sprite": "lighting_outdoor_01_51", "note": "flood lights, face N: gate W (beside guard post g1)"},
-    {"x": 8023, "y": 11783, "z": 0, "sprite": "lighting_outdoor_01_51", "note": "flood lights, face N: gate E (beside guard post g2)"},
+    {"x": 8015, "y": 11783, "z": 0, "sprite": "lighting_outdoor_01_51", "note": "flood lights, face N: gate W (beside the old ground post g1)"},
+    {"x": 8023, "y": 11783, "z": 0, "sprite": "lighting_outdoor_01_51", "note": "flood lights, face N: gate E (beside the old ground post g2)"},
     {"x": 8011, "y": 11782, "z": 0, "sprite": "location_business_office_generic_01_38", "note": "arrival notice board on the palisade, W of the gate tower (faces the street)"},
     {"x": 8012, "y": 11782, "z": 0, "sprite": "location_business_office_generic_01_39", "note": "arrival notice board on the palisade, W of the gate tower (faces the street)"},
     {"x": 8015, "y": 11787, "z": 0, "sprite": "carpentry_02_62", "note": "lamp on pillar, faces E: gate street W"},
