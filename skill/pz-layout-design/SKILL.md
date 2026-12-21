@@ -65,6 +65,11 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
   outdoor wall lamps; `references/sprites.md`), never `streetlight` posts (`lighting_outdoor_01_3`): a generator
   never lights them. Every lamp within 20 squares (centre to centre) and 3 levels of a generator; check with
   `render.py --power` and lint rule `light`.
+- **Light inside too.** Walls stop lamp light (vanilla needs a clear line from the lamp), so outdoor lamps leave
+  every roofed building dark at night, and a layout-built building has no room, so a wall light switch does nothing.
+  Give every roofed room (and each roofed stall, carport, shed) its own ceiling light: the 3-cell fluorescent tube
+  or the black hanging bar lamp (`references/sprites.md`), 1 per small room, 2 per room over ~40 squares, along
+  the middle of the room. They hang at ceiling height and are not solid, so they may hang over tables and aisles.
 - **Generators and campfires go in `power`, not in `entries`.** The mod builds them as working vanilla objects from
   the layout's `power` section (`docs/layout.md`). Give each generator a tidy pad: a concrete slab, a low wire fence
   or a building wall on two or three sides, a fuel drum, the generator facing the open side. The pad must be open

@@ -31,6 +31,17 @@ keeps the generators fuelled and running and the campfires burning. Every light 
 power: Lamps on Pillars along the lanes, two flood lights at the gate, Antique wall lamps at the bar, clinic, barracks
 and HQ doors, the lit shop signs. No street lamp posts (their streetlight flag never takes generator power) and no
 mod-side fake lights.
+
+Light inside: walls stop lamp light (vanilla IsoLightSource needs a clear line from the lamp to the square), so the
+outdoor lamps leave every roofed building dark at night. A layout-built building has no IsoRoom either, so a vanilla
+wall light switch (no lightR) has no room lights to switch. Every roofed building therefore gets its own ceiling
+lights (CEIL, PlanB.ceiling): a 3-cell fluorescent tube (lighting_indoor_03_16-21, radius 8 per cell) along the
+middle of each room, 1-2 per room by size (HQ hall 2, commander 1, armory 1, clinic 1, barracks 2, each market stall 1
+along its walk-in column, carport 2, workshop shed 1), and in the bar two black hanging bar lamps (lighting_indoor_03_8-13,
+radius 12) over the counter and the pool table. Each cell of a lamp tile with lightR is placed as an IsoLightSwitch
+with its own light source, no room needed; it takes generator power like the outdoor lamps (all within 20 squares of
+a generator, lint rule "light") and the SafeTown mod keeps it switched on with a bulb and locked (SafeTown_Power.lua).
+The fixtures hang at ceiling height and are not solid: they may hang over furniture and never block an aisle.
 """
 import copy
 import os
@@ -64,6 +75,12 @@ FLOOD = {"E": "lighting_outdoor_01_48", "S": "lighting_outdoor_01_49", "W": "lig
          "N": "lighting_outdoor_01_51"}                                   # flood lights on a tripod
 WALL_LAMP = {"S": "lighting_outdoor_01_26", "E": "lighting_outdoor_01_27", "N": "lighting_outdoor_01_30",
              "W": "lighting_outdoor_01_31"}                               # Antique outdoor wall lamp
+# ceiling lights, 3 cells each (every cell is a lamp of its own): "S" runs west-east (cells +0..2,0), "E" north-south
+CEIL = {"tube": {"S": ["lighting_indoor_03_16", "lighting_indoor_03_18", "lighting_indoor_03_17"],   # fluorescent
+                 "E": ["lighting_indoor_03_20", "lighting_indoor_03_21", "lighting_indoor_03_19"]},  # LightRadius 8
+        "bar": {"S": ["lighting_indoor_03_11", "lighting_indoor_03_13", "lighting_indoor_03_12"],    # black hanging
+                "E": ["lighting_indoor_03_9", "lighting_indoor_03_10", "lighting_indoor_03_8"]}}     # bar, radius 12
+CEIL_SPRITES = {s for kind in CEIL.values() for cells in kind.values() for s in cells}
 PLANTER = "vegetation_indoor_01_8"               # raised wooden plant bed
 PLANTER2 = "vegetation_indoor_01_16"             # the same bed, other plant
 BIN = "trashcontainers_01_21"                    # public garbage bin
@@ -158,6 +175,15 @@ class PlanB(C.Plan):
         self.put(x, y, WALL_LAMP[face], note="wall lamp, faces %s: %s" % (face, note))
         self.lamps.append(("wall lamp", WALL_LAMP[face], x, y, face, note))
 
+    def ceiling(self, x, y, run, note, kind="tube"):
+        """Ceiling light inside a building (generator-powered), centred on (x, y): 3 cells running west-east
+        (run "x") or north-south (run "y"). It hangs at ceiling height and is not solid, so it may sit over furniture
+        and aisles; it needs a roof over it, not walls."""
+        face = "S" if run == "x" else "E"
+        x0, y0 = (x - 1, y) if run == "x" else (x, y - 1)
+        self.cells(x0, y0, CEIL[kind][face], "ceiling light (%s): %s" % (kind, note))
+        self.lamps.append(("ceiling " + kind, CEIL[kind][face][0], x, y, face, note))
+
     def generator(self, x, y, face, note):
         self.power["generators"].append({"x": x, "y": y, "z": 0, "facing": face, "item": "Base.Generator_Yellow",
                                          "note": note})
@@ -174,6 +200,17 @@ class PlanB(C.Plan):
 
     def drop_entries(self, pred):
         self.d["entries"] = [e for e in self.d["entries"] if not pred(e)]
+
+    def lint(self, store):
+        """The concept builder's checks, minus ceiling lights: they carry BlocksPlacement but hang at ceiling
+        height, so sharing a square with furniture below is how they are meant to be used. The one high neighbour,
+        the E stalls' W-facing canopy on the middle column, is drawn one square west over the counter."""
+        out = []
+        for pr in super().lint(store):
+            if pr.startswith("two blocking objects") and any(s in CEIL_SPRITES for s in pr.split(": ", 1)[-1].split(" + ")):
+                continue
+            out.append(pr)
+        return out
 
 
 # ================================================================================================ zone 1
@@ -448,6 +485,8 @@ def stall(p, side, theme, shops, r0, row):
             p.mod(cx, y, spr, "shop %d %s counter facing %s" % (n, sid, face))
     g = GOODS[theme]
     g(p, bx, mx, r0)
+    # the partitions shade a stall from the square's corner lamps: its own lamp over the free middle column
+    p.ceiling(mx, r0 + 1, "y", "%s stall, along the walk-in column" % theme)
 
 
 # ----- goods per stall. Rules (from test renders): one object per square; nothing in front of a facing object; a
@@ -664,6 +703,12 @@ def hq(p, store):
         p.put(x, 11819, "location_military_generic_01_%d" % (0 if x % 2 else 2), note="military crate")
     p.put(8027, 11817, "location_military_generic_01_31", note="military locker, faces W", face="W")
     p.put(8027, 11819, "location_military_generic_01_31", note="military locker, faces W", face="W")
+    # ceiling lights: two in the hall over free floor, symmetric about the axis (x 8016-8018 / 8022-8024, the axis
+    # 8019-8021 stays clear), one along the middle row of each back room
+    p.ceiling(8017, 11814, "x", "HQ hall W, between the briefing corner and the axis")
+    p.ceiling(8023, 11814, "x", "HQ hall E, between the axis and the radio desk")
+    p.ceiling(8016, 11818, "x", "HQ commander's room")
+    p.ceiling(8024, 11818, "x", "HQ armory")
     p.label(8016, 11814, "briefing")
     p.label(8025, 11815, "radio")
     p.label(8016, 11818, "commander")
@@ -732,6 +777,9 @@ def bar(p):
     p.put(8010, 11791, "furniture_tables_high_01_6", note="high table by the front door")
     p.put(8010, 11790, "furniture_seating_indoor_02_0", note="chair, faces S (table)", face="S")
     p.put(8010, 11792, "furniture_seating_indoor_02_2", note="chair, faces N (table)", face="N")
+    # two black hanging bar lamps: over the bar counter (x 8003-8005) and over the pool table (x 8006-8008)
+    p.ceiling(8004, 11787, "x", "bar, over the counter", kind="bar")
+    p.ceiling(8007, 11791, "x", "bar, over the pool table", kind="bar")
     # front: neon OPEN on the east facade (between the window and the door), the terrace
     p.put(x2 + 1, 11788, "lighting_outdoor_01_43", note="neon OPEN sign on the bar's east facade")
     p.fill(8011, 11785, 8013, 11793, DECK, note="bar terrace deck")
@@ -798,6 +846,8 @@ def motor_pool(p):
     p.cells(8031, y1, ["location_business_machinery_01_16", "location_business_machinery_01_17"], "carport workbench")
     p.cells(8031, y1, ["location_business_machinery_01_24", "location_business_machinery_01_25"], "pegboard over the workbench")
     p.put(8033, y1, "location_business_machinery_01_32", note="red tool cabinet", face="S")
+    p.ceiling(8027, 11786, "x", "carport, W (bays 1-2)")
+    p.ceiling(8031, 11786, "x", "carport, E (bays 2-3)")
     # apron: W fence with the driveway gap, plank fence to the square, fuel corner, tyres, a lamp
     for y in (11792, 11793):
         p.wall_w(8025, y, PLANK["W"], 0, "motor pool fence W (driveway gap y 11789-11791)")
@@ -869,6 +919,7 @@ def clinic(p):
     p.cells(8006, 11799, ["location_business_office_generic_01_14", "location_business_office_generic_01_13"],
             "medic's desk, faces W")
     p.put(8005, 11799, "furniture_seating_indoor_01_49", note="medic's chair, faces E to the desk", face="E")
+    p.ceiling(8003, 11797, "x", "clinic, middle of the room")
     p.label(8003, 11797, "CLINIC")
     p.anchor(8006, 11798, "clinic door (inside)", "use")
     p.zone("Clinic", x1, y1, x2, y2, COL["clinic"])
@@ -908,6 +959,9 @@ def barracks(p):
     p.put(8006, 11808, "location_business_office_generic_01_56", note="water dispenser, faces W", face="W")
     p.put(8005, 11810, MIL % 0, note="footlocker crate")
     p.put(8006, 11810, MIL % 2, note="footlocker crate")
+    # ceiling lights over the two aisles either side of the mess table
+    p.ceiling(8003, 11805, "x", "barracks, N aisle")
+    p.ceiling(8003, 11808, "x", "barracks, S aisle")
     p.label(8003, 11808, "BARRACKS")
     p.anchor(8006, 11806, "barracks door (inside)", "use")
     p.zone("Barracks", x1, y1, x2, y2, COL["barracks"])
@@ -964,6 +1018,7 @@ def workshop(p):
     p.put(8036, y1, "location_business_machinery_01_32", note="red tool cabinet", face="S")
     p.cells(8037, y1, ["furniture_shelving_01_26", "furniture_shelving_01_27"], "workshop metal shelves")
     p.put(8035, 11814, "crafted_01_18", note="blacksmith anvil", face="S")
+    p.ceiling(8037, 11814, "x", "workshop shed, E of the anvil")
     # open deck
     p.cells(8035, 11818, ["location_business_machinery_01_16", "location_business_machinery_01_17"],
             "deck workbench")
