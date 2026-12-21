@@ -47,7 +47,7 @@ import build_concepts as C  # noqa: E402
 
 OX, OY, S = 7998, 11782, 44            # OutpostX / OutpostY / OutpostSize (concept B)
 GATE = (8017, 8021)                    # GateWidth 5: gateStart = floor((44 - 5) / 2) = 19
-AXIS = 8020                            # gate, spawn, campfire and HQ door all sit on x 8020
+AXIS = 8020                            # gate, campfire and HQ door all sit on x 8020
 
 # ------------------------------------------------------------------------------------------------- materials
 PAVE = "floors_exterior_tilesandstone_01_7"      # grey herringbone pavers: street + square (the one paving)
@@ -83,8 +83,8 @@ CANOPY = {1: {"E": "walls_decoration_01_161", "W": "walls_decoration_01_164"},
 
 # ------------------------------------------------------------------------------------------------- the plan
 # Shop crate squares (= mod counters). Concept B had the stall rows at y 11798/11802/11806; here every stall moved
-# one row south (11799/11803/11807) so the stall block is centred on the square (y 11797-11811, centre 11804 =
-# spawn row) with 2 free rows at both ends. Shop order inside a stall is unchanged.
+# one row south (11799/11803/11807) so the stall block is centred on the square (y 11797-11811, centre 11804)
+# with 2 free rows at both ends. Shop order inside a stall is unchanged.
 W_X, E_X = 8012, 8028                   # counter columns: W stalls face E, E stalls face W
 STALL_ROWS = (11799, 11803, 11807)
 W_STALLS = [("Guns", (1, 6, 7)), ("Gear", (8, 14, 5)), ("Hardware", (4, 10, 11))]
@@ -116,8 +116,13 @@ MOD_COUNTER = {
 }
 LOCKER = (8020, 11815)                  # lockers terminal (concept B), faces N toward the HQ door 8020,11813
 INCINERATOR = (8038, 11785)
-SPAWNS = [(8020, 11804), (8018, 11804), (8022, 11804), (8020, 11806)]
-FIRE_AT = (8020, 11808)
+# New-player spawn squares: the plaza's north edge, in the lee of the two flower beds (row 11798, the beds below
+# them at 11799-11801), so a fresh player blocks nobody. Kept free on purpose: the axis lane (x 8017-8023, gate
+# carriageway + the lane between the beds) and the stall-lane entrances (x 8013-8014 / 8026-8027, corner lamps at
+# 11797). First = the main point (mod_anchors "spawn" -> portal outpost.spawn); the mod (SafeTown_Spawn.lua) spawns at
+# that one centre +-2 x / +2 y, so the whole list needs a mod change before it is used.
+SPAWNS = [(8016, 11798), (8024, 11798), (8015, 11798), (8025, 11798)]
+FIRE_AT = (8020, 11806)                 # fire court 8017-8023 x 11803-11809: 1 row to the flower beds, 2 to the HQ walk
 CARAVAN_FIRE = (8036, 11803)
 
 COL = dict(C.COL, street="#ffd24a", stall="#ff7a45", fire="#f97316")
@@ -529,7 +534,7 @@ def market_square(p):
     p.fill(8010, 11799, 8012, 11809, DECK, note="market row W deck")
     p.fill(8028, 11799, 8030, 11809, DECK, note="market row E deck")
     p.fill(8008, 11812, 8032, 11812, BRICK, note="square south walk (HQ front)")
-    p.fill(8018, 11806, 8022, 11810, BRICK, note="fire court")
+    p.fill(FIRE_AT[0] - 2, FIRE_AT[1] - 2, FIRE_AT[0] + 2, FIRE_AT[1] + 2, BRICK, note="fire court")
     # stalls
     stall_walls(p, "W")
     stall_walls(p, "E")
@@ -571,15 +576,15 @@ def market_square(p):
                 centre = dx == 1 and dy == 1
                 p.put(bx0 + dx, 11799 + dy, "vegetation_ornamental_01_8" if centre else "vegetation_ornamental_01_16",
                       note="flower bed: cone bush" if centre else "flower bed")
-    # spawn (mod: yard centre + 3)
+    # new-player spawn squares (SPAWNS; the first is the mod's main point)
     for (x, y) in SPAWNS:
         main = (x, y) == SPAWNS[0]
-        p.label(x, y, "SPAWN (centre)" if main else "spawn", anchor="spawn" if main else None)
+        p.label(x, y, "SPAWN (main)" if main else "spawn", anchor="spawn" if main else None)
         p.anchor(x, y, "spawn" if main else "spawn %d,%d" % (x, y), "spawn")
     p.zone("Market square (15x15)", 8013, 11797, 8027, 11811, COL["plaza"])
     p.zone("Market row W: Guns / Gear / Hardware", 8010, 11799, 8012, 11809, COL["stall"])
     p.zone("Market row E: Food / Clothes / Services", 8028, 11799, 8030, 11809, COL["stall"])
-    p.zone("Fire court", 8017, 11805, 8023, 11811, COL["fire"])
+    p.zone("Fire court", FIRE_AT[0] - 3, FIRE_AT[1] - 3, FIRE_AT[0] + 3, FIRE_AT[1] + 3, COL["fire"])
 
 
 def hq(p, store):

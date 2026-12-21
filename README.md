@@ -161,7 +161,10 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   plank floor (`ceilings_01_0`) over the 0.9.11 outpost. The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
   rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments. The brick
-  walk between the stall rows and the HQ front stays clear: no bins next to the square's south corner lamps.
+  walk between the stall rows and the HQ front stays clear: no bins next to the square's south corner lamps. The fire
+  court is level with the stall rows' south end (1 free row to the flower beds, 2 to the HQ walk). New players spawn
+  on four squares at the plaza's north edge beside the flower beds, off the axis lane and the counter lanes (`SPAWNS`;
+  the mod still spawns around one point, the first, until it reads the whole list).
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)
