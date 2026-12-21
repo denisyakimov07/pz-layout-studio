@@ -68,6 +68,9 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 | Flood lights `lighting_outdoor_01_*` | E 48 / S 49 / W 50 / N 51 | lamps on a tripod, radius 24: gates, yards; generator-powered |
 | Antique outdoor wall lamp `lighting_outdoor_01_*` | S 26 / E 27 / N 30 / W 31 (whole range 24-41) | wall object by Facing: S on the square's north wall, E on its west wall, N on the north wall of the square south of it, W on the west wall of the square east of it (`_28`/`_30` say attachedW but hang by Facing); radius 8 |
 | Pink Wall Lamp `lighting_indoor_01_*` | N 19 / E 16 / S 17 / W 18 | wall object (attached) |
+| Fluorescent ceiling tube (Alluminum Lamp) `lighting_indoor_03_*` | S (west-east): 16 +0,0 / 18 +1,0 / 17 +2,0; E (north-south): 20 +0,0 / 21 +0,1 / 19 +0,2 | 3 cells, each its own lamp (radius 8, cool white, neon hum); hangs at ceiling height, not solid: the indoor light for rooms, stalls, sheds, carports; generator-powered |
+| Black hanging bar lamp `lighting_indoor_03_*` | S (west-east): 11 +0,0 / 13 +1,0 / 12 +2,0; E (north-south): 9 +0,0 / 10 +0,1 / 8 +0,2 | 3 cells, radius 12, warm; over a bar counter or a pool table |
+| Grey Lamp `lighting_indoor_03_4` | - | NOT a ceiling pendant: a bare pole hanging from the ceiling, no shade or bulb in the art (reads as a stick); do not use |
 | Street light `lighting_outdoor_01_3` | - | `streetlight` flag: NEVER lit by a generator (lint `light` warns). Same flag on the Blue Cross sign `location_community_medical_01_80/81` |
 | Generator `appliances_misc_01_*` | Red: E 0 / S 1 / W 2 / N 3; Old: E 4 / S 5 / W 6 / N 7; Yellow: E 8 / S 9 / W 10 / N 11; Blue: S 12 / E 13 / N 14 / W 15 | NOT an entry: put it in `power.generators` (`item` + `facing`); the renderer picks the sprite |
 | Satellite Dish `appliances_com_01_*` | S 20 / E 21 | wall object: S on a north wall, E on a west wall |

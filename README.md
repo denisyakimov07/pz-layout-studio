@@ -97,7 +97,9 @@ composition rules and ~40 verified sprites with all rotations are in the skill `
   SafeTown mod (0.9.15+) builds as running vanilla generators and lit campfires. Generator pads stand in the open
   air (no roof, deck or awning above, not in a closed shed); lights are vanilla lamps within 20 squares of a
   generator (Lamp on Pillar, flood lights, outdoor wall lamps), never `streetlight` posts. Lint rules `power` and
-  `light`; check the coverage with `render.py --power`.
+  `light`; check the coverage with `render.py --power`. Walls stop lamp light and a layout building has no room
+  (a wall light switch does nothing), so every roofed building needs its own ceiling lights (the 3-cell fluorescent
+  tube `lighting_indoor_03_16-21`, or the black bar lamp `_8-13`).
 - Lint before showing anything: `lint.py layout.json` to zero errors, then look at the warnings on
   `--png` crops. Add `anchors` (gates, counters, stair landings) so the reach check knows what must be walkable.
 
@@ -154,7 +156,10 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   two or three sides, a fuel drum) in the `power` section, placed so every square inside the palisade and every tower
   deck is within 20 squares of a generator; the two campfires are `power` campfires; ten Lamps on Pillars along the
   lanes and square, two flood lights at the gate, Antique wall lamps at the bar, clinic, barracks and HQ doors; no
-  street posts, no decor generators, no mod-side fake lights (`live_lights_points` dropped).
+  street posts, no decor generators, no mod-side fake lights (`live_lights_points` dropped). Inside, 18 ceiling
+  lights so no roofed building is dark at night: a fluorescent tube in the HQ hall (2), commander's room, armory,
+  clinic, barracks (2), each market stall (along its walk-in column), the carport (2) and the workshop shed, and two
+  black bar lamps in the bar (over the counter and the pool table).
   Buildings get a flat roof on level 1 exactly over their walls. `clear[]` lists what the old builders left in the
   new footprint (one rect per purpose, each with a note): the classic rects reach the outer faces of the old corner
   towers (x 8042, y 11824), and a level-1 rect with `"floors": true` (SafeTown 0.9.14+) removes the old untagged
