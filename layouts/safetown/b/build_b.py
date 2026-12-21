@@ -467,8 +467,11 @@ def goods_gear(p, bx, mx, r0):
 def goods_hardware(p, bx, mx, r0):
     p.cells(8010, r0, ["location_business_machinery_01_24", "location_business_machinery_01_25"],
             "Hardware: tool pegboard on the north partition")
-    p.cells(bx, r0, ["location_community_police_01_74", "location_community_police_01_73",
-                     "location_community_police_01_72"], "Hardware sign: Workshop")
+    # The Workshop sign is a storefront sign: its art sits at the foot of the frame, so vanilla hangs it on the level
+    # above (z+1, over the wall below). On z 0 it lay on the floor along the back wall (seen in game).
+    p.multi(bx, r0, ["location_community_police_01_74", "location_community_police_01_73",
+                     "location_community_police_01_72"], z=1, note="Hardware sign: Workshop, on top of the back wall",
+            store=p.store)
     p.put(bx, r0 + 1, "construction_01_5", note="Hardware: pallet")
     p.put(bx, r0 + 2, "construction_01_5", note="Hardware: pallet")
 

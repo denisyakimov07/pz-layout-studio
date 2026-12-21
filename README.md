@@ -85,7 +85,9 @@ composition rules and ~40 verified sprites with all rotations are in the skill `
 - Multi-tile furniture (`SpriteGridPos`): place every cell; one cell alone is a fragment (half a bed, a quarter
   table). `x,y,z` grid positions span levels (flagpoles).
 - Wall-mounted objects (`attachedN/W`, `MoveType = WallObject`) need a wall on the side they hang on: facing S
-  hangs on the square's north wall, facing E on its west wall.
+  hangs on the square's north wall, facing E on its west wall. Storefront signs whose art sits at the foot of the
+  frame (mall shop signs, the police Workshop / Visitor Entrance signs) go one level up, z+1 over the wall: on the
+  wall's own level they lie on the floor.
 - `Facing` is where the front looks (a chair's sitter, a locker's doors). Tall furniture stands with its back to
   the wall; seats face their table. Vanilla `crafted_05_18/19` have a wrong Facing in the tiledefs (fixed in
   `pzls/objects.py`).

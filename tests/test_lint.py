@@ -19,12 +19,16 @@ CRATE = "lr_0"
 @pytest.fixture
 def lstore(tmp_path):
     """Fake tilesheets: walls, floor, lockers, chairs, table, a 2-cell bed in two rotations, a 2-level pole,
-    wall shelves, stairs, a crate. Only the floor has a texture (for the sprite rule)."""
+    wall shelves, stairs, a crate, signs. Only the floor and the signs have a texture (sprite rule, sign art height)."""
     from pzls.sprites import SpriteStore
 
     m = tmp_path / "lmedia"
     (m / "texturepacks").mkdir(parents=True)
-    make_pack(m / "texturepacks" / "L.pack", [("lf_0", (90, 90, 90, 255), 0, 0, 128, 64, 0, 192, 128, 256)])
+    make_pack(m / "texturepacks" / "L.pack", [("lf_0", (90, 90, 90, 255), 0, 0, 128, 64, 0, 192, 128, 256),
+                                              # signs: art at the foot of the frame (storefront) / high
+                                              ("ln_0", (200, 200, 200, 255), 0, 64, 60, 60, 2, 160, 128, 256),
+                                              ("ln_1", (200, 200, 200, 255), 64, 64, 60, 60, 2, 40, 128, 256),
+                                              ("ln_2", (200, 200, 200, 255), 128, 64, 60, 60, 66, 160, 128, 256)])
     make_tiles(m / "L.tiles", [
         ("lw", 8, 1, [{"WallN": ""}, {"WallW": ""},
                       {"WallNW": "", "CornerNorthWall": "lw_0", "CornerWestWall": "lw_1"},
@@ -43,6 +47,7 @@ def lstore(tmp_path):
         ("lx", 3, 1, [{"stairsBN": ""}, {"stairsMN": ""}, {"stairsTN": ""}]),
         ("lr", 1, 1, [{"CustomName": "Crate", "container": "crate", "solid": ""}]),
         ("lg", 1, 1, [{"CustomName": "Window", "MoveType": "Window", "Facing": "N", "attachedN": "", "windowN": ""}]),
+        ("ln", 3, 1, [{"CustomName": "Sign", "MoveType": "WallObject", "Facing": f} for f in "EES"]),
     ])
     return SpriteStore(media_dirs=[m], game=False, cache_dir=tmp_path / "cache")
 
@@ -134,6 +139,21 @@ def test_wallmount(lstore):
     # the glass window itself belongs in a window frame; without a frame it hangs in the air
     assert run(lstore, [E(5, 5, WINN), E(5, 5, "lg_0")], ["wallmount"]) == []
     assert run(lstore, [E(5, 5, "lg_0")], ["wallmount"])[0].severity == "error"
+
+
+def test_wallmount_storefront_sign(lstore):
+    # a sign drawn at the foot of its frame lies on the floor along the wall on its own level: warn, fix = z+1
+    fs = run(lstore, [E(5, 5, WW), E(5, 5, "ln_0")], ["wallmount"])
+    assert len(fs) == 1 and fs[0].severity == "warn" and "foot of its west wall" in fs[0].msg
+    assert fs[0].fix.startswith("move it to 5,5,1")
+    # one level up it shows on top of the wall below (with or without a wall on its own level), or a door frame
+    assert run(lstore, [E(5, 5, WW), E(5, 5, "ln_0", z=1)], ["wallmount"]) == []
+    assert run(lstore, [E(5, 5, WW), E(5, 5, WW, z=1), E(5, 5, "ln_0", z=1)], ["wallmount"]) == []
+    assert run(lstore, [E(5, 5, DOORN), E(5, 5, "ln_2", z=1)], ["wallmount"]) == []
+    # nothing below it and no wall: hangs in the air
+    assert run(lstore, [E(5, 5, "ln_0", z=1)], ["wallmount"])[0].severity == "error"
+    # an ordinary sign (art high in the frame) hangs on its own level
+    assert run(lstore, [E(5, 5, WW), E(5, 5, "ln_1")], ["wallmount"]) == []
 
 
 # ---- overlap
