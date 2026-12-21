@@ -528,8 +528,7 @@ def market_square(p):
     p.cells(8029, 11810, BENCH["S"], "bench against the south end of market row E, faces the HQ walk")
     p.put(8030, 11810, "location_business_office_generic_01_7", note="notice board, small, above the bench at the south end of market row E")
     p.cells(8010, 11810, BENCH["S"], "bench against the south end of market row W, faces the HQ walk")
-    p.put(8012, 11811, BIN, note="bin, market row W south end")
-    p.put(8028, 11811, BIN, note="bin, market row E south end")
+    # no bins at the row ends (8012 / 8028, 11811): next to the corner lamps they blocked the walk to the HQ
     # square corner lamps, arms toward the square
     for (x, y, face) in ((8013, 11797, "E"), (8027, 11797, "W"), (8013, 11811, "E"), (8027, 11811, "W")):
         p.pillar(x, y, face, "square corner")

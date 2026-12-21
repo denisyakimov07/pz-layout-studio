@@ -157,7 +157,8 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   towers (x 8042, y 11824), and a level-1 rect with `"floors": true` (SafeTown 0.9.14+) removes the old untagged
   plank floor (`ceilings_01_0`) over the 0.9.11 outpost. The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
-  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
+  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments. The brick
+  walk between the stall rows and the HQ front stays clear: no bins next to the square's south corner lamps.
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)

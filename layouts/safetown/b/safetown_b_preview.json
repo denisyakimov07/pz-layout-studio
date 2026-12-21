@@ -1195,8 +1195,6 @@
     {"x": 8030, "y": 11810, "z": 0, "sprite": "location_business_office_generic_01_7", "note": "notice board, small, above the bench at the south end of market row E"},
     {"x": 8010, "y": 11810, "z": 0, "sprite": "furniture_seating_outdoor_01_11", "note": "bench against the south end of market row W, faces the HQ walk"},
     {"x": 8011, "y": 11810, "z": 0, "sprite": "furniture_seating_outdoor_01_10", "note": "bench against the south end of market row W, faces the HQ walk"},
-    {"x": 8012, "y": 11811, "z": 0, "sprite": "trashcontainers_01_21", "note": "bin, market row W south end"},
-    {"x": 8028, "y": 11811, "z": 0, "sprite": "trashcontainers_01_21", "note": "bin, market row E south end"},
     {"x": 8013, "y": 11797, "z": 0, "sprite": "carpentry_02_62", "note": "lamp on pillar, faces E: square corner"},
     {"x": 8027, "y": 11797, "z": 0, "sprite": "carpentry_02_61", "note": "lamp on pillar, faces W: square corner"},
     {"x": 8013, "y": 11811, "z": 0, "sprite": "carpentry_02_62", "note": "lamp on pillar, faces E: square corner"},
