@@ -7,3 +7,7 @@ cache/
 # renders contain game art: keep them local
 renders/*.png
 renders/**/*.png
+# everything else generated under renders/ (mapref.py layouts, sheets, lint dumps): regenerate, never commit
+renders/**/*.json
+renders/**/*.txt
+renders/**/*.csv
