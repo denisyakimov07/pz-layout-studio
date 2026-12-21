@@ -85,7 +85,9 @@ composition rules and ~40 verified sprites with all rotations are in the skill `
 - Multi-tile furniture (`SpriteGridPos`): place every cell; one cell alone is a fragment (half a bed, a quarter
   table). `x,y,z` grid positions span levels (flagpoles).
 - Wall-mounted objects (`attachedN/W`, `MoveType = WallObject`) need a wall on the side they hang on: facing S
-  hangs on the square's north wall, facing E on its west wall.
+  hangs on the square's north wall, facing E on its west wall. Storefront signs whose art sits at the foot of the
+  frame (mall shop signs, the police Workshop / Visitor Entrance signs) go one level up, z+1 over the wall: on the
+  wall's own level they lie on the floor.
 - `Facing` is where the front looks (a chair's sitter, a locker's doors). Tall furniture stands with its back to
   the wall; seats face their table. Vanilla `crafted_05_18/19` have a wrong Facing in the tiledefs (fixed in
   `pzls/objects.py`).
@@ -135,7 +137,8 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
 ## Roadmap
 
 - **SafeTown B** (`layouts/safetown/b/build_b.py`), detailed so far: the gate street, the market square with the
-  campfire, the 6 market stalls, the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
+  campfire, the 6 market stalls (a flat red tin roof on posts over each stall, the niches between them open),
+  the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
   reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, a low funnel
   of concrete blocks and sandbag bays on the road edge, razor wire, barrier baskets); the bar "Last Stop" (kitchen
   corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace; the motor pool (a
@@ -157,7 +160,11 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
   towers (x 8042, y 11824), and a level-1 rect with `"floors": true` (SafeTown 0.9.14+) removes the old untagged
   plank floor (`ceilings_01_0`) over the 0.9.11 outpost. The real ground round the site (street, field, corn, farm
   fence) is drawn only in the preview file: applying it would re-floor the street and double the farm fence. Design
-  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments.
+  rules for the stalls (sign placement, what may stand in front of a sign) are in the builder's comments. The brick
+  walk between the stall rows and the HQ front stays clear: no bins next to the square's south corner lamps. The fire
+  court is level with the stall rows' south end (1 free row to the flower beds, 2 to the HQ walk). New players spawn
+  on four squares at the plaza's north edge beside the flower beds, off the axis lane and the counter lanes (`SPAWNS`;
+  the mod still spawns around one point, the first, until it reads the whole list).
 - **In-game bridge**: done on the mod side (SafeTown `SafeTown_LayoutBridge.lua`): the layout JSON is copied to the
   server and applied / removed / exported from the admin menu, see [docs/game-bridge.md](docs/game-bridge.md).
 - Linter: more vanilla `Facing` errors as they are found (`FACING_FIX`), the map under the layout (world walls)

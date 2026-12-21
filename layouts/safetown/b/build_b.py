@@ -4,8 +4,9 @@
     .venv\\Scripts\\python lint.py layouts\\safetown\\b\\safetown_b.json
 
 Zone 1 = the gate street (gate -> square), the 15x15 market square with the campfire, the 6 market stalls (3 shops
-each) facing it, and the HQ facade that closes the square. Then, one function each: perimeter() (log palisade, the
-mod's 4 corner towers on posts, the defended gate with two gate towers, guard posts and a low outside funnel), bar(),
+each, a flat red tin roof on posts over each, stall_roofs()) facing it, and the HQ facade that closes the square.
+Then, one function each: perimeter() (log palisade, the mod's 4 corner towers on posts, the defended gate with two
+gate towers, guard posts and a low outside funnel), bar(),
 motor_pool() (carport + the incinerator's service yard), hq() (interior), clinic(), barracks(), caravan_rest(),
 workshop(), garden(). Every building has walls, doors, windows (glass, glaze()), a floor and a flat roof exactly over
 its walls. concept_rest() keeps only the ground and the lanes from the concept B schematic
@@ -46,7 +47,7 @@ import build_concepts as C  # noqa: E402
 
 OX, OY, S = 7998, 11782, 44            # OutpostX / OutpostY / OutpostSize (concept B)
 GATE = (8017, 8021)                    # GateWidth 5: gateStart = floor((44 - 5) / 2) = 19
-AXIS = 8020                            # gate, spawn, campfire and HQ door all sit on x 8020
+AXIS = 8020                            # gate, campfire and HQ door all sit on x 8020
 
 # ------------------------------------------------------------------------------------------------- materials
 PAVE = "floors_exterior_tilesandstone_01_7"      # grey herringbone pavers: street + square (the one paving)
@@ -82,8 +83,8 @@ CANOPY = {1: {"E": "walls_decoration_01_161", "W": "walls_decoration_01_164"},
 
 # ------------------------------------------------------------------------------------------------- the plan
 # Shop crate squares (= mod counters). Concept B had the stall rows at y 11798/11802/11806; here every stall moved
-# one row south (11799/11803/11807) so the stall block is centred on the square (y 11797-11811, centre 11804 =
-# spawn row) with 2 free rows at both ends. Shop order inside a stall is unchanged.
+# one row south (11799/11803/11807) so the stall block is centred on the square (y 11797-11811, centre 11804)
+# with 2 free rows at both ends. Shop order inside a stall is unchanged.
 W_X, E_X = 8012, 8028                   # counter columns: W stalls face E, E stalls face W
 STALL_ROWS = (11799, 11803, 11807)
 W_STALLS = [("Guns", (1, 6, 7)), ("Gear", (8, 14, 5)), ("Hardware", (4, 10, 11))]
@@ -115,8 +116,13 @@ MOD_COUNTER = {
 }
 LOCKER = (8020, 11815)                  # lockers terminal (concept B), faces N toward the HQ door 8020,11813
 INCINERATOR = (8038, 11785)
-SPAWNS = [(8020, 11804), (8018, 11804), (8022, 11804), (8020, 11806)]
-FIRE_AT = (8020, 11808)
+# New-player spawn squares: the plaza's north edge, in the lee of the two flower beds (row 11798, the beds below
+# them at 11799-11801), so a fresh player blocks nobody. Kept free on purpose: the axis lane (x 8017-8023, gate
+# carriageway + the lane between the beds) and the stall-lane entrances (x 8013-8014 / 8026-8027, corner lamps at
+# 11797). First = the main point (mod_anchors "spawn" -> portal outpost.spawn); the mod (SafeTown_Spawn.lua) spawns at
+# that one centre +-2 x / +2 y, so the whole list needs a mod change before it is used.
+SPAWNS = [(8016, 11798), (8024, 11798), (8015, 11798), (8025, 11798)]
+FIRE_AT = (8020, 11806)                 # fire court 8017-8023 x 11803-11809: 1 row to the flower beds, 2 to the HQ walk
 CARAVAN_FIRE = (8036, 11803)
 
 COL = dict(C.COL, street="#ffd24a", stall="#ff7a45", fire="#f97316")
@@ -467,8 +473,11 @@ def goods_gear(p, bx, mx, r0):
 def goods_hardware(p, bx, mx, r0):
     p.cells(8010, r0, ["location_business_machinery_01_24", "location_business_machinery_01_25"],
             "Hardware: tool pegboard on the north partition")
-    p.cells(bx, r0, ["location_community_police_01_74", "location_community_police_01_73",
-                     "location_community_police_01_72"], "Hardware sign: Workshop")
+    # The Workshop sign is a storefront sign: its art sits at the foot of the frame, so vanilla hangs it on the level
+    # above (z+1, over the wall below). On z 0 it lay on the floor along the back wall (seen in game).
+    p.multi(bx, r0, ["location_community_police_01_74", "location_community_police_01_73",
+                     "location_community_police_01_72"], z=1, note="Hardware sign: Workshop, on top of the back wall",
+            store=p.store)
     p.put(bx, r0 + 1, "construction_01_5", note="Hardware: pallet")
     p.put(bx, r0 + 2, "construction_01_5", note="Hardware: pallet")
 
@@ -501,6 +510,20 @@ GOODS = {"Guns": goods_guns, "Gear": goods_gear, "Hardware": goods_hardware,
          "Food": goods_food, "Clothes": goods_clothes, "Services": goods_services}
 
 
+def stall_roofs(p):
+    """A flat red tin roof over each stall (3x3, level 1) exactly over its walls: the back wall and the two partitions
+    hold three sides; the open front gets a post (WallSE) at both partition ends, so every front edge square has a
+    post at a corner. The 1-row niches between stalls stay open to the sky. The striped awnings hang under the front
+    edge. Note: the E row is seen from behind, so with its back wall cut away the roofs hide part of the E counters
+    from the camera (renders --walls cut); check in game."""
+    for side, (x1, x2, vx) in (("W", (8010, 8012, 8013)), ("E", (8028, 8030, 8028))):
+        for r0 in STALL_ROWS:
+            roof(p, x1, r0, x2, r0 + 2, ROOF["stall"], "market row %s stall y %d-%d" % (side, r0, r0 + 2))
+            for y in (r0, r0 + 3):
+                p.put(vx, y, WOOD["SE"], layer="wall", edge="SE",
+                      note="market row %s stall roof post at the partition end (open front)" % side)
+
+
 def market_square(p):
     """The 15x15 square 8013-8027 x 11797-11811: pavers framed by brick, the stall rows either side, the campfire
     court in the south half, the arrival plaza (spawn) in the north half."""
@@ -511,13 +534,14 @@ def market_square(p):
     p.fill(8010, 11799, 8012, 11809, DECK, note="market row W deck")
     p.fill(8028, 11799, 8030, 11809, DECK, note="market row E deck")
     p.fill(8008, 11812, 8032, 11812, BRICK, note="square south walk (HQ front)")
-    p.fill(8018, 11806, 8022, 11810, BRICK, note="fire court")
+    p.fill(FIRE_AT[0] - 2, FIRE_AT[1] - 2, FIRE_AT[0] + 2, FIRE_AT[1] + 2, BRICK, note="fire court")
     # stalls
     stall_walls(p, "W")
     stall_walls(p, "E")
     for row, ((tw, sw), (te, se), r0) in enumerate(zip(W_STALLS, E_STALLS, STALL_ROWS), start=1):
         stall(p, "W", tw, sw, r0, row)
         stall(p, "E", te, se, r0, row)
+    stall_roofs(p)
     # niches between stalls: a bin at the back (the square's corner lamps light the stalls)
     for y in (11802, 11806):
         p.put(8010, y, BIN, note="bin, market row W niche")
@@ -528,8 +552,7 @@ def market_square(p):
     p.cells(8029, 11810, BENCH["S"], "bench against the south end of market row E, faces the HQ walk")
     p.put(8030, 11810, "location_business_office_generic_01_7", note="notice board, small, above the bench at the south end of market row E")
     p.cells(8010, 11810, BENCH["S"], "bench against the south end of market row W, faces the HQ walk")
-    p.put(8012, 11811, BIN, note="bin, market row W south end")
-    p.put(8028, 11811, BIN, note="bin, market row E south end")
+    # no bins at the row ends (8012 / 8028, 11811): next to the corner lamps they blocked the walk to the HQ
     # square corner lamps, arms toward the square
     for (x, y, face) in ((8013, 11797, "E"), (8027, 11797, "W"), (8013, 11811, "E"), (8027, 11811, "W")):
         p.pillar(x, y, face, "square corner")
@@ -553,15 +576,15 @@ def market_square(p):
                 centre = dx == 1 and dy == 1
                 p.put(bx0 + dx, 11799 + dy, "vegetation_ornamental_01_8" if centre else "vegetation_ornamental_01_16",
                       note="flower bed: cone bush" if centre else "flower bed")
-    # spawn (mod: yard centre + 3)
+    # new-player spawn squares (SPAWNS; the first is the mod's main point)
     for (x, y) in SPAWNS:
         main = (x, y) == SPAWNS[0]
-        p.label(x, y, "SPAWN (centre)" if main else "spawn", anchor="spawn" if main else None)
+        p.label(x, y, "SPAWN (main)" if main else "spawn", anchor="spawn" if main else None)
         p.anchor(x, y, "spawn" if main else "spawn %d,%d" % (x, y), "spawn")
     p.zone("Market square (15x15)", 8013, 11797, 8027, 11811, COL["plaza"])
     p.zone("Market row W: Guns / Gear / Hardware", 8010, 11799, 8012, 11809, COL["stall"])
     p.zone("Market row E: Food / Clothes / Services", 8028, 11799, 8030, 11809, COL["stall"])
-    p.zone("Fire court", 8017, 11805, 8023, 11811, COL["fire"])
+    p.zone("Fire court", FIRE_AT[0] - 3, FIRE_AT[1] - 3, FIRE_AT[0] + 3, FIRE_AT[1] + 3, COL["fire"])
 
 
 def hq(p, store):
@@ -649,7 +672,8 @@ def hq(p, store):
 WOOD_RED = C.KITS["wood_red"]
 FENCE = C.KITS["fence"]                                 # low wooden fence (vaultable)
 ROOF = {"bar": "roofs_01_54", "clinic": "roofs_01_22", "barracks": "roofs_05_22", "hq": "roofs_02_22",
-        "carport": "roofs_05_54", "shed": "roofs_03_22"}   # flat roof tiles (level 1), one colour per building
+        "carport": "roofs_05_54", "shed": "roofs_03_22", "stall": "roofs_04_22"}   # flat roof tiles (level 1),
+#                                                     one colour per building; "stall" = red tin over each market stall
 FLOOR = {"bar": "floors_interior_tilesandwood_01_46", "kitchen": "floors_interior_tilesandwood_01_0"}
 DOOR = {"darkW": "fixtures_doors_01_8", "darkN": "fixtures_doors_01_9", "brownW": "fixtures_doors_01_4",
         "brownN": "fixtures_doors_01_5", "whiteW": "fixtures_doors_01_44", "whiteN": "fixtures_doors_01_45",

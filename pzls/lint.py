@@ -338,6 +338,22 @@ def rule_facing(w):
 
 # ---- rule: wallmount --------------------------------------------------------------------------------------------
 
+SIGN_FOOT = 0.55        # a sign whose art starts below this share of its frame height sits at the foot of the wall
+SIGN_HOLDS = {"wall", "window", "doorframe", "door"}     # what a storefront sign on z+1 can show on top of
+
+
+def is_foot_sign(store, sprite, props):
+    """A storefront sign (mall shop signs, the police Workshop / Visitor Entrance signs) drawn at the foot of its
+    frame: vanilla hangs it one level up (z+1), where it shows on top of the wall, window or door below."""
+    if props.get("CustomName") != "Sign" or store is None:
+        return False
+    pack = store.find(sprite)
+    if not pack:
+        return False
+    t = pack.entries[sprite]
+    return t.fh > 0 and t.oy >= SIGN_FOOT * t.fh
+
+
 def rule_wallmount(w):
     out = []
     for o in w.objs:
@@ -348,6 +364,16 @@ def rule_wallmount(w):
             continue
         e = side_edge(o.x, o.y, o.z, side)
         kinds = w.edge_kinds(e)
+        if is_foot_sign(w.store, o.sprite, o.props):
+            if o.z > 0 and w.edge_kinds(side_edge(o.x, o.y, o.z - 1, side)) & SIGN_HOLDS:
+                continue        # on top of the wall / shopfront below: as vanilla places it
+            if "wall" in kinds:
+                out.append(Finding(
+                    "wallmount", "warn", o.x, o.y, o.z, o.sprite,
+                    f"storefront {_thing_name(o)} lies at the foot of its {DIR_WORD[side]} wall: its art sits at the "
+                    f"bottom of the frame, vanilla hangs it one level up",
+                    f"move it to {o.x},{o.y},{o.z + 1} (it then shows on top of this wall)", o.src, o.note))
+                continue
         ok = "wall" in kinds
         if "WallObjectAllowDoorframe" in o.props and "doorframe" in kinds:
             ok = True

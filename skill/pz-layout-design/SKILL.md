@@ -58,6 +58,8 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
   pole base + top). A fragment is always an error.
 - **Wall objects on walls.** Wall shelves, signs, wall lamps, flags, satellite dishes need a wall on the side they
   hang on: facing S hangs on the square's north wall, facing E on its west wall. Not over windows or doors.
+  Storefront signs drawn at the foot of their frame (mall shop signs, the police Workshop sign; `catalog.py info`
+  offset y past ~140 of 256) go on z+1 over the wall, where they show on top of it; on z 0 they lie on the floor.
 - **Light the way.** Lamps at both sides of each gate, at building entrances and every 6-8 squares along main
   paths; a lamp at each campfire / work area. Use generator-powered vanilla lamps (Lamp on Pillar, flood lights,
   outdoor wall lamps; `references/sprites.md`), never `streetlight` posts (`lighting_outdoor_01_3`): a generator
