@@ -4,8 +4,9 @@
     .venv\\Scripts\\python lint.py layouts\\safetown\\b\\safetown_b.json
 
 Zone 1 = the gate street (gate -> square), the 15x15 market square with the campfire, the 6 market stalls (3 shops
-each) facing it, and the HQ facade that closes the square. Then, one function each: perimeter() (log palisade, the
-mod's 4 corner towers on posts, the defended gate with two gate towers, guard posts and a low outside funnel), bar(),
+each, a flat red tin roof on posts over each, stall_roofs()) facing it, and the HQ facade that closes the square.
+Then, one function each: perimeter() (log palisade, the mod's 4 corner towers on posts, the defended gate with two
+gate towers, guard posts and a low outside funnel), bar(),
 motor_pool() (carport + the incinerator's service yard), hq() (interior), clinic(), barracks(), caravan_rest(),
 workshop(), garden(). Every building has walls, doors, windows (glass, glaze()), a floor and a flat roof exactly over
 its walls. concept_rest() keeps only the ground and the lanes from the concept B schematic
@@ -504,6 +505,20 @@ GOODS = {"Guns": goods_guns, "Gear": goods_gear, "Hardware": goods_hardware,
          "Food": goods_food, "Clothes": goods_clothes, "Services": goods_services}
 
 
+def stall_roofs(p):
+    """A flat red tin roof over each stall (3x3, level 1) exactly over its walls: the back wall and the two partitions
+    hold three sides; the open front gets a post (WallSE) at both partition ends, so every front edge square has a
+    post at a corner. The 1-row niches between stalls stay open to the sky. The striped awnings hang under the front
+    edge. Note: the E row is seen from behind, so with its back wall cut away the roofs hide part of the E counters
+    from the camera (renders --walls cut); check in game."""
+    for side, (x1, x2, vx) in (("W", (8010, 8012, 8013)), ("E", (8028, 8030, 8028))):
+        for r0 in STALL_ROWS:
+            roof(p, x1, r0, x2, r0 + 2, ROOF["stall"], "market row %s stall y %d-%d" % (side, r0, r0 + 2))
+            for y in (r0, r0 + 3):
+                p.put(vx, y, WOOD["SE"], layer="wall", edge="SE",
+                      note="market row %s stall roof post at the partition end (open front)" % side)
+
+
 def market_square(p):
     """The 15x15 square 8013-8027 x 11797-11811: pavers framed by brick, the stall rows either side, the campfire
     court in the south half, the arrival plaza (spawn) in the north half."""
@@ -521,6 +536,7 @@ def market_square(p):
     for row, ((tw, sw), (te, se), r0) in enumerate(zip(W_STALLS, E_STALLS, STALL_ROWS), start=1):
         stall(p, "W", tw, sw, r0, row)
         stall(p, "E", te, se, r0, row)
+    stall_roofs(p)
     # niches between stalls: a bin at the back (the square's corner lamps light the stalls)
     for y in (11802, 11806):
         p.put(8010, y, BIN, note="bin, market row W niche")
@@ -651,7 +667,8 @@ def hq(p, store):
 WOOD_RED = C.KITS["wood_red"]
 FENCE = C.KITS["fence"]                                 # low wooden fence (vaultable)
 ROOF = {"bar": "roofs_01_54", "clinic": "roofs_01_22", "barracks": "roofs_05_22", "hq": "roofs_02_22",
-        "carport": "roofs_05_54", "shed": "roofs_03_22"}   # flat roof tiles (level 1), one colour per building
+        "carport": "roofs_05_54", "shed": "roofs_03_22", "stall": "roofs_04_22"}   # flat roof tiles (level 1),
+#                                                     one colour per building; "stall" = red tin over each market stall
 FLOOR = {"bar": "floors_interior_tilesandwood_01_46", "kitchen": "floors_interior_tilesandwood_01_0"}
 DOOR = {"darkW": "fixtures_doors_01_8", "darkN": "fixtures_doors_01_9", "brownW": "fixtures_doors_01_4",
         "brownN": "fixtures_doors_01_5", "whiteW": "fixtures_doors_01_44", "whiteN": "fixtures_doors_01_45",

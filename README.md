@@ -137,7 +137,8 @@ tests/              pytest (synthetic packs/tiles + optional checks on the insta
 ## Roadmap
 
 - **SafeTown B** (`layouts/safetown/b/build_b.py`), detailed so far: the gate street, the market square with the
-  campfire, the 6 market stalls, the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
+  campfire, the 6 market stalls (a flat red tin roof on posts over each stall, the niches between them open),
+  the HQ facade; the log palisade with the 4 corner towers on posts (the SE one
   reached by a catwalk) and the defended gate (two gate towers with wing walls, sandbagged guard posts, a low funnel
   of concrete blocks and sandbag bays on the road edge, razor wire, barrier baskets); the bar "Last Stop" (kitchen
   corner, back bar, counter with stools, booths, pool table, piano, flat roof) with its terrace; the motor pool (a
