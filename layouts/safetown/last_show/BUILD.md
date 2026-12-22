@@ -177,6 +177,7 @@ The game hides the roof over a player only in a room that is closed on all sides
 - No corner post (WallSE) on a square with the W wall of a room: the game ignores that wall. `finish()` drops such posts; posts on parapets, fences and false fronts stay.
 - Every opening needs a wall piece: door frame, window, low wall, or a roller door placed closed (`r` in a front, `T.GARAGE_SHUT` for the two bays). Players open and close roller doors; a bay placed open never counts as a wall.
 - Exceptions: greenhouse (glass roof), and, not in the table, the gate passage and the clinic canopy (open air).
+- The patrol gate has no roof over its lane: an open passage is no room, and beside the lookout house a floor under the slopes does not help.
 
 ### Washer and wood stoves
 
