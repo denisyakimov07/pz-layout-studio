@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.dirname(HERE) not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
 import core as K  # noqa: E402
+from .roofcheck import WALL_W  # noqa: E402
 
 BOUNDS = (7940, 11730, 8080, 11860)
 SITE = (7961, 11780, 8048, 11850)                          # what the safe zone itself covers, S of the street
@@ -115,7 +116,7 @@ def R(key, x1, y1, x2, y2, mat, z=0, levels=1, N="", S="", W="", E="", shop="dar
       holes=(), use="", part=""):
     """One storey of a house. N / S (west to east) and W / E (north to south): '#' wall, 'w' window, 'd' door,
     'g' shop glass, 'D' glass door, 'r' / 'R' roller door closed / open, 'G' big diner window (3 cells), 'o' door
-    frame without a leaf, '.' nothing. holes: floor rectangles left out (stairs come up there)."""
+    frame without a leaf, 'l' low wall under a counter, '.' nothing. holes: floor rectangles left out (stairs come up there)."""
     fronts = {}
     for side, row, n in (("N", N, x2 - x1 + 1), ("S", S, x2 - x1 + 1), ("W", W, y2 - y1 + 1), ("E", E, y2 - y1 + 1)):
         row = row or "#" * n
@@ -160,18 +161,19 @@ R("greenhouse", 7972, 11835, 7979, 11840, "white", W="#wwww#", S="wwwwwwww", E="
 R("lockers", 7999, 11788, 8016, 11798, "blue", N="##d###w#####w##w##", E="#w####w##d#", door="grey", floor=LOCKER_FLOOR, use="lockers W of x 8007, guard room E of it", part="service")
 R("dorm", 7999, 11788, 8016, 11798, "blue", 1, W="###d#######", N="##w###w###w###w###", E="#w##w##w###", door="red", shut="white", holes=[(8015, 11790, 8015, 11792)], use="guards' dormitory, film store", part="service")
 # garage, gatehouse, E side
-R("garage", 8017, 11784, 8025, 11793, "tanblock", N="##w###w##", S="#RRR#RRR#", floor=CONC, use="garage, 2 bays x 8018-8020 / 8022-8024", part="service")
+GARAGE_SHUT = True         # closed roller doors: players open them, and only bays placed closed make the garage a room (roofcheck.py)
+R("garage", 8017, 11784, 8025, 11793, "tanblock", N="##w###w##", S="#rrr#rrr#" if GARAGE_SHUT else "#RRR#RRR#", floor=CONC, use="garage, 2 bays x 8018-8020 / 8022-8024", part="service")
 R("gate_office", 8035, 11783, 8038, 11791, "stone", S="#dw#", door="black", use="gate office", part="service")
 R("gate_up", 8026, 11783, 8038, 11791, "white", 1, N="#w#ww####ww#w", S="#w##w#ww#w##w", E="###w##d##", shut="maroon", use="gatehouse upper floor, clock room", part="service")
 R("guardhouse", 8039, 11784, 8046, 11793, "greybrick", S="d#######", N="##w##w##", door="grey", use="guard room, armoury", part="service")
-R("parts", 8041, 11794, 8046, 11800, "redbrick", W="###RRR#", floor=CONC, use="tyre and parts store of the garage", part="service")
+R("parts", 8041, 11794, 8046, 11800, "redbrick", W="###rrr#", S="d#####", floor=CONC, use="tyre and parts store of the garage", part="service")
 R("bunkhouse", 8041, 11806, 8046, 11814, "wood", W="#d#w##w##", door="brown", floor=WOODF, use="workers' bunkhouse (mod workers' home)", part="service")
-R("trailer", 8039, 11815, 8046, 11817, "white", N="..######", floor=CONC, use="dead lorry trailer, scrap store, open N at x 8039-8040", part="service")
+R("trailer", 8039, 11815, 8046, 11817, "white", N="oo######", floor=CONC, use="dead lorry trailer, scrap store, two door openings N at x 8039-8040", part="service")
 # clinic, bar, workshop, S side
 R("clinic", 8017, 11803, 8025, 11811, "sage", W="#w##w##w#", E="#ggDgg#w#", shop="panel", floor="floors_interior_tilesandwood_01_12", use="clinic: 2 beds, dressing room, observation", part="service")
-R("bar", 8013, 11815, 8025, 11822, "redwood", W="##w##w##", S="#w#dw##.....#", door="gold", floor=WOODF, use="bar, outdoor counter S at x 8020-8024", part="social")
+R("bar", 8013, 11815, 8025, 11822, "redwood", W="##w##w##", S="#w#dw##lllll#", door="gold", floor=WOODF, use="bar, outdoor counter S at x 8020-8024", part="social")
 R("booth", 8006, 11815, 8009, 11817, "mint", N="#ww#", S="#d##", door="white", floor=WOODF, use="projection booth, looks N at the screen", part="social")
-R("workshop", 8026, 11815, 8038, 11821, "palewood", N="##w##d##w####", S="#w####RRR#dw#", door="brown", floor=CONC, use="workshop", part="service")
+R("workshop", 8026, 11815, 8038, 11821, "palewood", N="##w##d##w####", S="#w####rrr#dw#", door="brown", floor=CONC, use="workshop", part="service")
 R("brewhouse", 8010, 11831, 8019, 11834, "umber", N="##w#d##w##", S="##w####w##", door="brown", floor=CONC, use="brewhouse and store of the bar", part="social")
 R("henhouse", 8003, 11835, 8007, 11838, "palewood", N="##d##", door="brown", floor="blends_natural_01_64", use="hen house", part="social")
 R("cottage", 7999, 11839, 8007, 11847, "white", W="###d##w##", S="##w###w##", E="###w##w##", shut="navy", door="white", floor=WOODF, use="gardener's cottage", part="social")
@@ -285,6 +287,11 @@ GENERATORS = [
 
 
 # =============================================================================================== the plan
+def beside_room(x, y, z):
+    """Is the W edge of this square the W or E wall of a room?"""
+    return any(r["z"] == z and r["rect"][0] <= a <= r["rect"][2] and r["rect"][1] <= y <= r["rect"][3] for r in ROOMS.values() for a in (x - 1, x))
+
+
 class Town(K.LastShow):
     """PlanA helpers + an edge painter for walls, houses by ROOMS key, roofs, railings, stairs, awnings, signs."""
 
@@ -352,6 +359,8 @@ class Town(K.LastShow):
                 elif c == "D":
                     self.wall(x, y, d, sh[2 + j], z, note, None, False)
                     self.put(x, y, sh[4 + j], z=z, layer="wall", note=note + " shop door")
+                elif c == "l":                              # closes the room for the game (roofcheck.py), still open to talk over
+                    self.wall(x, y, d, "walls_exterior_house_low_01_%d" % (MAT[r["mat"]][3] + j), z, note + " low wall", None, False)
                 elif c in "rR":
                     s = ROLLER[c if j else "w" + c]
                     self.wall(x, y, d, s[0 if a == 0 else 2 if a == b - 1 else 1], z, note + " roller door", None, False)
@@ -406,7 +415,15 @@ class Town(K.LastShow):
         return out
 
     def finish(self):
-        """Write the soft grass edges and the collected walls (NW corners as one piece) in front of everything else."""
+        """Write the soft grass edges and the collected walls (NW corners as one piece) in front of everything else.
+        A corner pillar (WallSE) goes where its square also has the W wall of a room: the game would ignore that wall
+        (roofcheck.py). Pillars on parapets, fences and false fronts in the open stay."""
+        td = self.store.tiledefs
+        west = {q[:3] for q, w in self.edges.items() if q[3] == "W" and WALL_W & set(td.get(w[0]))}
+        west |= {(e["x"], e["y"], e.get("z", 0)) for e in self.d["entries"] if e.get("layer") != "overlay" and WALL_W & set(td.get(e["sprite"]))}
+        west = {q for q in west if beside_room(*q)}
+        self.d["entries"][:] = [e for e in self.d["entries"] if (e["x"], e["y"], e.get("z", 0)) not in west
+                                or "WallSE" not in td.get(e["sprite"])]
         first, done = [], set()
         for (x, y, z, d), (s, kit, plain, note) in sorted(self.edges.items(), key=lambda t: (t[0][2], t[0][1], t[0][0], t[0][3])):
             if (x, y, z) in done:
@@ -420,9 +437,17 @@ class Town(K.LastShow):
         self.edges = {}
 
     # -- roofs
-    def pitched(self, x1, y1, x2, y2, z, kind, tiles, mat, eaves=True, gable=True, note="roof"):
+    def pitched(self, x1, y1, x2, y2, z, kind, tiles, mat, eaves=True, gable=True, note="roof", attic=False):
         """30 degree roof (1/6 level per square) starting on the wall tops. kind 'x' / 'y' = ridge along x / y, 'hip'.
-        The eaves are the trim that hangs at the top of the wall below, so they hang on a real wall."""
+        The eaves are the trim that hangs at the top of the wall below, so they hang on a real wall.
+        attic: a plain floor under the slopes, not on the S and E rim, so that the game hides the roof (roofcheck.py)."""
+        if attic:
+            have = {(x, y) for f in self.d["fills"] if f.get("z", 0) == z for x in range(f["x1"], f["x2"] + 1) for y in range(f["y1"], f["y2"] + 1)}
+            for y in range(y1, y2):
+                row = [x for x in range(x1, x2) if (x, y) not in have]
+                for x in row:
+                    if x - 1 not in row:
+                        self.fill(x, y, next(b for b in range(x, x2) if b + 1 not in row), y, "industry_01_7", z=z, note=note + ", floor under it")
         t = "roofs_30_%02d_%%d" % ROOFS[tiles]
         at = {"S": lambda s: s, "N": lambda s: 29 - s, "E": lambda s: 13 - s, "W": lambda s: 16 + s,
               "SE": lambda s: 64 + s, "NE": lambda s: 77 - s, "SW": lambda s: 80 + s, "NW": lambda s: 93 - s,
@@ -840,7 +865,7 @@ def gate(p):
     p.run_w(8029, 11783, 11791, st, note="gatehouse, wall between foot way and lane")
     p.house("gate_office")
     p.house("gate_up")
-    p.pitched(8026, 11783, 8038, 11791, 2, "x", "bark", "white", note="gatehouse roof")
+    p.pitched(8026, 11783, 8038, 11791, 2, "x", "bark", "white", note="gatehouse roof", attic=True)
     for z in (2, 3):
         k = MAT["white"][0]
         p.fill(8030, 11785, 8033, 11788, DARK, z=z, note="clock turret")
@@ -867,17 +892,19 @@ def gate(p):
            gaps=["N", "E", "S"] + [("W", y) for y in range(11784, 11792)], note="gate roof parapet")
     # E side: parts store, power yard, bunkhouse, the dead lorry
     p.house("parts")
-    p.pitched(8041, 11794, 8046, 11800, 1, "y", "green", "redbrick", note="roof parts store")
+    p.pitched(8041, 11794, 8046, 11800, 1, "y", "green", "redbrick", note="roof parts store", attic=True)
     p.run_w(8047, 11801, 11805, CHAIN, note="fuel yard E fence")
     p.run_w(8041, 11801, 11805, CHAIN, note="fuel yard E fence", gaps=(11803,))
     p.put(8041, 11803, "fixtures_doors_fences_01_128", layer="wall", note="fuel yard E gate")
     for x, y in ((8045, 11801), (8046, 11801)):
         p.put(x, y, K.P["drum"], note="fuel drum")
     p.house("bunkhouse")
-    p.pitched(8041, 11806, 8046, 11814, 1, "y", "tan", "wood", note="roof bunkhouse")
+    p.pitched(8041, 11806, 8046, 11814, 1, "y", "tan", "wood", note="roof bunkhouse", attic=True)
     x1, y1, x2, y2 = ROOMS["trailer"]["rect"]
     p.fill(x1, y1, x2, y2, CONC, note="trailer floor")
     p.run_n(8041, x2, y1, TRUCK, note="trailer")
+    for x in (8039, 8040):
+        p.wall(x, y1, "N", TRUCK["doorN"], 0, "trailer, opening", TRUCK, False)
     p.run_w(x1, y1, y2, TRUCK, note="trailer")
     p.run_w(x2 + 1, y1, y2, TRUCK, note="trailer")
     for x in range(x1, x2 + 1):
@@ -944,7 +971,7 @@ def middle(p):
 
 def south_east(p):
     p.house("workshop")
-    p.pitched(8026, 11815, 8038, 11821, 1, "x", "red", "palewood", note="roof workshop")
+    p.pitched(8026, 11815, 8038, 11821, 1, "x", "red", "palewood", note="roof workshop", attic=True)
     p.put(8027, 11823, K.P["drum"], note="fuel drum")
     p.put(8027, 11824, K.P["drum"], note="fuel drum")
     # E yard wall, incinerator yard
@@ -974,15 +1001,15 @@ def south_east(p):
     p.run_n(8020, 8026, 11835, s, note="yard wall S")
     # brewhouse; the gap beside it is closed on the field side
     p.house("brewhouse")
-    p.pitched(8010, 11831, 8019, 11834, 1, "x", "green", "umber", note="roof brewhouse")
+    p.pitched(8010, 11831, 8019, 11834, 1, "x", "green", "umber", note="roof brewhouse", attic=True)
     p.run_n(8008, 8009, 11835, CHAIN, note="fence beside the brewhouse")
 
 
 def garden(p):
     for k in ("henhouse", "cottage"):
         p.house(k)
-    p.pitched(8003, 11835, 8007, 11838, 1, "x", "tan", "palewood", note="roof hen house")
-    p.pitched(7999, 11839, 8007, 11847, 1, "y", "slate", "white", note="roof cottage")
+    p.pitched(8003, 11835, 8007, 11838, 1, "x", "tan", "palewood", note="roof hen house", attic=True)
+    p.pitched(7999, 11839, 8007, 11847, 1, "y", "slate", "white", note="roof cottage", attic=True)
     # soft edge: tall wire with a hedge in front of it; a plank fence to the lawn
     p.run_n(7980, 7998, 11847, CHAIN, note="garden fence S")
     p.run_w(7980, 11841, 11846, CHAIN, note="garden fence W")

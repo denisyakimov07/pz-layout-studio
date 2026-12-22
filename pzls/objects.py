@@ -93,7 +93,9 @@ def edge_pieces(props):
     out = []
     for side in ("N", "W"):
         kind = None
-        if f"Hoppable{side}" in props:
+        if "GarageDoor" in props and f"door{side}" in props:
+            kind = "door"           # closed roller doors carry WallN/W too (walls_garage_02_35), but players open them
+        elif f"Hoppable{side}" in props:
             kind = "lowfence"       # low fences carry WallN/W too (walls_exterior_wooden_01_57), but can be vaulted
         elif f"Wall{side}" in props or "WallNW" in props:
             kind = "wall"
