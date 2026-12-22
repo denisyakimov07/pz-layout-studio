@@ -95,8 +95,9 @@ or not (red), each generator's 20-square range, every light ringed.
 
 Vanilla generator rules used here: power reaches squares whose centre is within 20 squares of the generator's
 (straight line) and up to 3 levels up or down. The exhaust (carbon monoxide) only hurts when the generator square
-is not exterior, so a pad must be open air: no roof, floor, deck or awning above, not in a closed shed (fences are
-fine). Noise radius 20. Lamps with the `streetlight` flag (`lighting_outdoor_01_3` street posts, the Blue Cross
+is not exterior, so a pad must be open air: no roof, floor, deck or awning above, not in a closed building (fences are
+fine). Exception: a 1x1 shed of its own with a door and 1 free square to every other building, diagonals too; the
+game then treats it as a separate building and only the shed is toxic. Noise radius 20. Lamps with the `streetlight` flag (`lighting_outdoor_01_3` street posts, the Blue Cross
 sign `location_community_medical_01_80/81`) never take generator power.
 
 Python API: `pzls.layout.load / validate / expand / save`, `pzls.render.render(layout, SpriteStore(...))`,

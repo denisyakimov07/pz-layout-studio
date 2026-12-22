@@ -73,8 +73,9 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
 - **Generators and campfires go in `power`, not in `entries`.** The mod builds them as working vanilla objects from
   the layout's `power` section (`docs/layout.md`). Give each generator a tidy pad: a concrete slab, a low wire fence
   or a building wall on two or three sides, a fuel drum, the generator facing the open side. The pad must be open
-  air (no roof, deck, awning or upper floor above, not inside a closed shed: the exhaust poisons people), off
-  walkways and gate lanes, away from sleeping areas (noise radius 20).
+  air (no roof, deck, awning or upper floor above, not inside a closed building: the exhaust poisons people), or a 1x1
+  shed with a door and 8 free squares around it (quiet generators need SafeTown 0.9.21+). Keep it off walkways and
+  gate lanes, away from sleeping areas (noise radius 20).
 - **Signage.** A sign at every shop / clinic / HQ entrance, on the outer wall next to the door. Signs facing S or E
   show their face to the default camera; place them on south / east outer walls (sign on the square outside the
   wall) or on north / west inner walls.
