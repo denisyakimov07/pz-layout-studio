@@ -64,3 +64,10 @@ def test_game_files(tmp_path):
     assert "WallN" in td.get("walls_garage_01_33") and "WallW" in td.get("walls_garage_01_32")
     assert "WallNW" in td.get("walls_garage_01_34") and "WallSE" in td.get("walls_garage_01_35")
     assert td.get("camping_04_3")["SpriteGridPos"] == "0,0"
+
+
+def test_closed_garage_door_is_a_door():
+    from pzls.objects import edge_pieces
+    assert edge_pieces({"GarageDoor": "1", "WallN": "", "doorN": ""}) == [("N", "door")]
+    assert edge_pieces({"GarageDoor": "4", "doorW": ""}) == [("W", "door")]
+    assert edge_pieces({"WallN": ""}) == [("N", "wall")]

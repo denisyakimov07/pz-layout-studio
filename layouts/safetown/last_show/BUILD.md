@@ -34,6 +34,7 @@ crashes on them): `SAFE_APPLIANCES` in `town/base.py`, on since 0.9.22.
 - `town/base.py`: ground, roads, car park, outline, buildings (shells, roofs, doors, windows, awnings, signs), stairs,
   roof walks, gates, power. Exposes `ROOMS` (inner rectangle, door squares, windows, wall kit per building), `ZONES`, and
   `SHOPS` = {n: rows, crate squares and facings, buyer squares, mannequin square}. Class `Town` with the drawing helpers.
+- `town/roofcheck.py`: the game's rule for hiding roofs, used by `--check`.
 - `town/shops_a.py` shops 1-5, `town/shops_b.py` shops 6-10, `town/service.py` clinic, garage, workshop, lockers,
   guard rooms, `town/social.py` diner, bar, cinema, fire court, garden, lawn. Each: `def build(p)`; draw only inside own
   rooms/zones; never edit base.
@@ -80,9 +81,9 @@ Coordinates are squares, rectangles inclusive. `T.ROOMS[key]` has rect, doors, w
 | gate_office | 8035-8038, 11783-11791 (0) | S 8036,11791 | gate office |
 | gate_up | 8026-8038, 11783-11791 (1) | E 8038,11789 | gatehouse upper floor, clock room |
 | guardhouse | 8039-8046, 11784-11793 (0) | S 8039,11793 | guard room, armoury |
-| parts | 8041-8046, 11794-11800 (0) | W 8041,11797-11799 | tyre and parts store of the garage |
+| parts | 8041-8046, 11794-11800 (0) | W 8041,11797-11799 (roller door); S 8041,11800 | tyre and parts store of the garage |
 | bunkhouse | 8041-8046, 11806-11814 (0) | W 8041,11807 | workers' bunkhouse (mod workers' home) |
-| trailer | 8039-8046, 11815-11817 (0) | N 8039-8040,11815 | dead lorry trailer, scrap store, open N at x 8039-8040 |
+| trailer | 8039-8046, 11815-11817 (0) | N 8039-8040,11815 | dead lorry trailer, scrap store, two door openings N at x 8039-8040 |
 | clinic | 8017-8025, 11803-11811 (0) | E 8025,11806 | clinic: 2 beds, dressing room, observation |
 | bar | 8013-8025, 11815-11822 (0) | S 8016,11822; S 8020-8024,11822 | bar, outdoor counter S at x 8020-8024 |
 | booth | 8006-8009, 11815-11817 (0) | S 8007,11817 | projection booth, looks N at the screen |
@@ -92,7 +93,7 @@ Coordinates are squares, rectangles inclusive. `T.ROOMS[key]` has rect, doors, w
 | cottage | 7999-8007, 11839-11847 (0) | W 7999,11842 | gardener's cottage |
 | lookout | 8033-8038, 11829-11834 (0) | N 8035,11829 | S guard room, stairs to its roof |
 
-`lockers` and `dorm`: the inner row at the screen is y 11798; lockers W of the partition x 8008 (door 8008,11794), guard room E. Stage doors S 8000 and 8015, y 11799. Floors: brown tile W, boards E. Bar: S 8020-8024 is the open counter (no wall); saloon front with HORSESHOE TAPHOUSE over x 8015-8019. Diner: serving window E 7979,11828-11830.
+`lockers` and `dorm`: the inner row at the screen is y 11798; lockers W of the partition x 8008 (door 8008,11794), guard room E. Stage doors S 8000 and 8015, y 11799. Floors: brown tile W, boards E. Bar: S 8020-8024 is the open counter (a low wall under it); saloon front with HORSESHOE TAPHOUSE over x 8015-8019. Diner: serving window E 7979,11828-11830.
 
 ### Shops
 
@@ -167,6 +168,15 @@ Generators: each stands in its own shed of one square (`Town.shed`, table `T.GEN
 | 7 | 8048, 11785 | E side behind the guard house | S | outside |
 | 8 | 8040, 11833 | E side of the lookout house | S | outside |
 | 9 | 8015, 11754 | N of the car park | E | outside |
+
+### Roofs that hide
+
+The game hides the roof over a player only in a room that is closed on all sides and has a floor (`solidfloor`) over at least half of its squares. Roof slopes are no floor. `--check` tests every room in the table (`town/roofcheck.py`). Rules for changes:
+
+- A pitched roof over a room needs `pitched(..., attic=True)`: a plain floor under the slopes, all squares but the S and E rim.
+- No corner post (WallSE) on a square with the W wall of a room: the game ignores that wall. `finish()` drops such posts; posts on parapets, fences and false fronts stay.
+- Every opening needs a wall piece: door frame, window, low wall, or a roller door placed closed (`r` in a front, `T.GARAGE_SHUT` for the two bays). Players open and close roller doors; a bay placed open never counts as a wall.
+- Exceptions: greenhouse (glass roof), and, not in the table, the gate passage and the clinic canopy (open air).
 
 ### Washer and wood stoves
 

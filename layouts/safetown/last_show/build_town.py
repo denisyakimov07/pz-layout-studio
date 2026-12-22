@@ -20,6 +20,7 @@ from collections import Counter, deque
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from town import base as T  # noqa: E402
+from town.roofcheck import SHARE, Roofs  # noqa: E402
 from pzls import iso  # noqa: E402
 from pzls.lint import DIRS, World, _walkable, lint, shed_faults  # noqa: E402
 from pzls.render import render  # noqa: E402
@@ -408,6 +409,41 @@ def drive(w, start, blocked=(), size=3):
     return seen
 
 
+ROOF_STAYS = {"greenhouse": "glass roof, open to the diner wall"}      # rooms whose roof may stay drawn, and why
+if not T.GARAGE_SHUT:
+    ROOF_STAYS["garage"] = "both bays stand open"
+
+
+def roof_check(p, d, td, say):
+    """Every room must lose its roof when a player stands inside (town/roofcheck.py), and no generator shed may join a room."""
+    f = Roofs(d, td)
+    bad, fine = [], 0
+    for key, room in T.ROOMS.items():
+        closed, share, left = f.room(*room["rect"], room["z"])
+        why = [] if closed else ["not closed"]
+        if closed and share < SHARE and (room["z"] == 0 or left):       # an upper storey may go with the house below
+            why.append("floor over %d%% of it" % round(100 * share))
+        if left and not why:
+            why.append("%d%% of what is above stays" % round(100 * left))
+        if why and key not in ROOF_STAYS:
+            bad.append("%s: %s" % (key, ", ".join(why)))
+        elif not why:
+            fine += 1
+        p.roofs = getattr(p, "roofs", []) + [(key, closed, share, left, key in ROOF_STAYS)]
+    say(not bad, "roofs: %d of %d rooms hide theirs, exceptions: %s" % (fine, len(T.ROOMS), ", ".join(ROOF_STAYS)) +
+        "".join("\n         " + t for t in bad))
+    pillars = [q for q, v in f.props.items() if "WallSE" in v and v & T.WALL_W and T.beside_room(*q)]
+    say(not pillars, "corner pillars that open the W wall of a room: %d %s" % (len(pillars), pillars or ""))
+    joined = []
+    for g in p.power["generators"]:
+        q = (g["x"], g["y"], g["z"])
+        r = f.regions[f.region[q]]
+        mates = {f.building(n) for n in f.region if f.building(n) is not None and max(abs(n[0] - q[0]), abs(n[1] - q[1])) == 1}
+        if len(r["sq"]) != 1 or not r["closed"] or f.building(q) in mates:
+            joined.append(q[:2])
+    say(not joined, "generator sheds: each is a closed region of its own" + (", not: %s" % joined if joined else ""))
+
+
 def check(p, store):
     d = K.L.validate(copy.deepcopy(p.d), "last_show")
     w = World(d, store)
@@ -464,6 +500,7 @@ def check(p, store):
              for td in [store.tiledefs.get(e["sprite"]).get("IsoType")] if td in T.CRASH_TYPES]
     say(T.SAFE_APPLIANCES or not crash, "washers and wood stoves: %d%s" % (len(crash), "" if T.SAFE_APPLIANCES else
         ", none allowed while SAFE_APPLIANCES is off") + "".join("\n         " + t for t in crash if not T.SAFE_APPLIANCES))
+    roof_check(p, d, store.tiledefs, say)
     # generator sheds: 1x1, a door, 1 free square to every roof, upper floor, awning and foreign wall (B42 joins what touches)
     sheds = {(q["x"], q["y"]): shed_faults(w, q["x"], q["y"], q["z"]) for q in g}
     near = ["%d,%d %s" % (*q, "is no closed 1x1 shed with a door" if f is None else "; ".join(f)) for q, f in sheds.items() if f != []]

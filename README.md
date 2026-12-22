@@ -112,6 +112,8 @@ It needs mod 0.9.22 or later: older versions crash on its washer and wood stoves
 
 `--check` walks every route and tests gates, car paths, guard posts, lamp power, the free gap round each generator shed
 and objects that crash the mod. The preview needs the installed game.
+It also fails when a room would keep its roof drawn over a player inside (`town/roofcheck.py`): a room must be closed on all
+sides and have a floor over at least half of it. Rules in `BUILD.md`, "Roofs that hide".
 
 ## Claude workflow and conventions
 

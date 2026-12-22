@@ -94,7 +94,7 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
 - Walls stand on edges: `WallN` = north edge of its square, `WallW` = west edge. The south wall of a room is the
   WallN of the row below it, the east wall the WallW of the column right of it.
 - Corners: one `WallNW` corner piece on the NW square (its `CornerNorthWall` / `CornerWestWall` name the matching
-  straight pieces); a `WallSE` post on the square diagonally outside the SE corner closes the outer corner. Do not
+  straight pieces); a `WallSE` post on the square diagonally outside the SE corner closes the outer corner (not if that square has a `WallW`, see Gotchas). Do not
   put corner pieces at the other three corners: a WallNW there makes a one-tile stub.
 - Doorways use a door frame tile (`DoorWallN/W`, e.g. `walls_garage_01_43` / `_42`), windows a window wall
   (`WindowN/W`, `_41` / `_40`) of the same family, not gaps in the wall.
@@ -111,6 +111,9 @@ Commands: `references/commands.md`. Verified sprites with rotations and cells: `
 - Look at the PNG, every time. Most visual faults (odd gaps, mismatched materials, emptiness) have no lint rule.
 - The renderer and linter see only the layout, not the map under it. World buildings and terrain are not there:
   check the in-game screenshot after export.
+- The game hides a roof over the player only if the room is closed on all sides and at least half of it has a
+  `solidfloor` tile one level up: put a plain floor under roof slopes, no `WallSE` post on a square with a `WallW`
+  (that wall stops counting), and place garage doors closed (open sprites are no wall).
 - Missing sprites render magenta: a typo or a mod tile whose `media` folder is not in the layout.
 - Mod tiles: add the mod's `media` folder to the layout `media` list (or `--media`), or the catalog and linter do
   not know their properties.
