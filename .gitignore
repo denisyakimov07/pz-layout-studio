@@ -11,3 +11,6 @@ renders/**/*.png
 renders/**/*.json
 renders/**/*.txt
 renders/**/*.csv
+# "The Last Show": preview and its drawn cars, written by build_town.py
+layouts/safetown/last_show/last_show_preview.json
+layouts/safetown/last_show/town/preview_media/

@@ -12,8 +12,8 @@ from pzls.power import GEN_RANGE, generator_sprite, powered_by, powers
 from pzls.render import render
 
 GEN = {"E": "pg_0", "S": "pg_1", "W": "pg_2", "N": "pg_3"}
-FIRE, FLOOR, ROOF, WN, WW, FENCE_N, LAMP, STREET, CANOPY, CRATE = (
-    "pc_0", "pf_0", "pr_0", "pw_0", "pw_1", "pw_2", "pl_0", "pl_1", "pa_0", "px_0")
+FIRE, FLOOR, ROOF, WN, WW, FENCE_N, FRAME, LAMP, STREET, CANOPY, CRATE = (
+    "pc_0", "pf_0", "pr_0", "pw_0", "pw_1", "pw_2", "pw_3", "pl_0", "pl_1", "pa_0", "px_0")
 
 
 @pytest.fixture
@@ -35,8 +35,8 @@ def pstore(tmp_path):
         ("pc", 1, 1, [{"CustomName": "Campfire", "container": "campfire", "BlocksPlacement": ""}]),
         ("pf", 1, 1, [{"solidfloor": ""}]),
         ("pr", 1, 1, [{"BlockRain": "", "WestRoofT": ""}]),
-        ("pw", 3, 1, [{"WallN": "", "wall": ""}, {"WallW": "", "wall": ""},
-                      {"HoppableN": "", "WallNTrans": "", "wall": ""}]),
+        ("pw", 4, 1, [{"WallN": "", "wall": ""}, {"WallW": "", "wall": ""},
+                      {"HoppableN": "", "WallNTrans": "", "wall": ""}, {"DoorWallN": "", "wall": ""}]),
         ("pl", 2, 1, [{"CustomName": "Lamp", "lightswitch": "", "LightRadius": "24"},
                       {"lightswitch": "", "streetlight": "", "LightRadius": "16"}]),
         ("pa", 1, 1, [{"CustomName": "Canopy", "Facing": "S", "IsHigh": "", "BlocksPlacement": ""}]),
@@ -143,6 +143,30 @@ def test_power_pad_not_in_a_closed_shed(pstore):
     # a low fence instead of the north wall keeps it open air; so does a gap
     assert run(pstore, ["power"], entries=_box(4, 4, 6, 6, north=FENCE_N), gens=[G(5, 5)]) == []
     assert run(pstore, ["power"], entries=_box(4, 4, 6, 6)[1:], gens=[G(5, 5)]) == []
+
+
+def test_power_generator_shed(pstore):
+    """A 1x1 shed with a door and 1 free square all round is fine; every other roof or closed room stays an error."""
+    def msgs(*extra, shed=None, g=G(5, 5)):
+        return [f.msg for f in run(pstore, ["power"], entries=(shed or good) + list(extra), gens=[g])]
+
+    good = _box(5, 5, 5, 5, north=FRAME) + [E(5, 5, ROOF, 1)]
+    assert msgs() == []
+    assert msgs(shed=good[:-1]) == []                                               # without a roof
+    # another building 1 free square away is fine, its wall may stand on the far edge of the free square
+    assert msgs(*_box(7, 4, 9, 6), E(7, 5, FLOOR, 1)) == []
+    # touching: side, corner, a roof edge over the free square, an awning, a wall that meets the shed's corner
+    for extra in ([E(6, 5, FLOOR, 1)], [E(6, 6, ROOF, 1)], [E(4, 4, FLOOR, 2)], [E(5, 4, CANOPY)], [E(6, 6, WN)],
+                  [E(4, 5, WN)], [E(5, 4, WW)], [E(6, 6, WW)]):
+        m = msgs(*extra)
+        assert len(m) == 1 and "its shed touches" in m[0], extra
+    assert msgs(E(6, 6, FENCE_N)) == []                                             # a fence does not join buildings
+    # no door, two squares, a second storey over it: not a shed
+    assert [("open air" in m, "closed walled" in m) for m in msgs(shed=_box(5, 5, 5, 5) + good[-1:])] == [
+        (True, False), (False, True)]
+    assert len(msgs(shed=_box(5, 5, 6, 5, north=FRAME) + good[-1:])) == 2
+    assert len(msgs(E(5, 5, FLOOR, 2))) == 2
+    assert len(msgs(shed=good[1:])) == 1                                            # roof on, one side open
 
 
 def test_power_square_free_and_item_known(pstore):

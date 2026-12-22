@@ -9,8 +9,9 @@ Vanilla Build 42 facts the studio relies on:
   square's centre (straight line) and at most GEN_LEVELS (3) levels above or below it. Ranges of several generators
   may overlap.
 - Its exhaust (carbon monoxide) is harmless only on an exterior square: no room, and no floor or rain-blocking tile
-  above it on any level. A pad must be open air: no roof, deck or awning over it, not inside a closed shed. Fences
-  and low walls round a pad are fine.
+  above it on any level. A pad must be open air: no roof, deck or awning over it, not inside a closed building. Fences
+  and low walls round a pad are fine. The one exception is a 1x1 shed of its own with a door: the game makes it a
+  separate building, so only the shed is toxic, as long as 1 free square lies between it and every other building.
 - A running generator makes noise (radius 20) that draws zombies.
 - Lights with the `streetlight` flag (the street lamp posts, e.g. lighting_outdoor_01_3) never take generator
   power. Every other `lightswitch` object does: lamps on pillars, flood lights, wall lamps, lit signs, neon.

@@ -96,6 +96,22 @@ OS or network access; unknown game APIs are inert stubs). So `buildMilQueue()` l
 .venv\Scripts\python render.py layouts\safetown\shoprow\stripmall_preview.json -o renders\shoprow\stripmall_overview_game.png --bounds 7984,11772,8056,11846 --scale 0.35 --no-zones --no-labels
 ```
 
+## SafeTown "The Last Show" (live since 2026-12-21)
+
+`layouts/safetown/last_show/` is the current safe zone: a courtyard town whose houses are the wall, ten shops with 18
+trade points, clinic, garage, diner, bar, fire yard, an open-air cinema and a car park for 20 across the road.
+`BUILD.md` lists every room, shop, gate, guard post and generator shed; `PALETTE.md` the sprites and their traps.
+`town/` holds the parts (`base.py` ground, houses, signs, power; `shops_a.py`, `shops_b.py`, `service.py`, `social.py`
+interiors; `cars.py` drawn cars for the preview only). Deployment steps are in the mod repo (`docs/last-show.md`).
+
+```powershell
+.venv\Scripts\python layouts\safetown\last_show\build_town.py --check   # writes last_show.json + the git-ignored preview, runs all checks
+.venv\Scripts\python lint.py layouts\safetown\last_show\last_show.json  # 0 errors expected
+```
+
+`--check` walks every route and tests gates, car paths, guard posts, lamp power, the free gap round each generator shed
+and objects that crash the mod. The preview needs the installed game.
+
 ## Claude workflow and conventions
 
 Short version below; the full workflow (brief and zoning, sprite choice, render, lint, owner review, export),
@@ -157,6 +173,7 @@ skill/              Claude skill pz-layout-design (copy to ~/.claude/skills to i
 layouts/            demo layouts (imported);  renders/  output PNGs (git-ignored)
 layouts/safetown/concepts/  build_concepts.py -> concept_a_castrum / concept_b_square / concept_c_mainstreet.json
 layouts/safetown/shoprow/   build_stripmall.py -> stripmall.json (chosen), build_boardwalk.py -> boardwalk.json (history)
+layouts/safetown/last_show/ build_town.py -> last_show.json (live): the courtyard town "The Last Show"
 layouts/safetown/b/         build_b.py -> safetown_b.json (for the game bridge, with the clear[] migration rects) +
                             safetown_b_preview.json (adds the real ground round the site and the mod's own counters /
                             terminal / incinerator, render only): concept B in detail

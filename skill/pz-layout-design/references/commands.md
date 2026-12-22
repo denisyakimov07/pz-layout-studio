@@ -42,8 +42,8 @@ python lint.py layouts\x.json --json renders\report.json
 ```
 
 Rules: `multitile facing wallmount overlap support walls reach power light bounds sprite` (docs/lint.md).
-`power`: generators / campfires only in the `power` section, generator pads in the open air and not in a closed
-shed; `light`: no `streetlight` posts, every lamp within 20 squares and 3 levels of a generator. Each finding prints
+`power`: generators / campfires only in the `power` section, generator pads in the open air, or in a 1x1 shed
+with a door and 8 free squares around it (quiet generators need SafeTown 0.9.21+); `light`: no `streetlight` posts, every lamp within 20 squares and 3 levels of a generator. Each finding prints
 `id severity rule x,y,z sprite: message` and a `fix:` line with the sprite and square to use.
 
 ## Layout JSON in one screen (docs/layout.md)

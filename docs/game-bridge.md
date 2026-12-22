@@ -49,8 +49,9 @@ by the game's campfire system on chunk load.
 - `generators[]`: the mod builds a real vanilla generator from `item` (default `Base.Generator_Yellow`) on the
   square with the given `facing`, connected, fuel full and running, and keeps it so: fuel topped up and condition
   restored, it cannot be picked up, turned off or broken by players. Everything else is the vanilla generator:
-  20-square / 3-level power range, noise radius 20, carbon monoxide only when the square is not exterior (so pads
-  must be open air: lint rule `power`).
+  20-square / 3-level power range, noise radius 20, carbon monoxide only when the square is not exterior. So a
+  pad must be open air, or a 1x1 shed with a door and 8 free squares around it (lint rule `power`; quiet generators
+  need SafeTown 0.9.21+).
 - `campfires[]`: the mod creates a vanilla campfire on the square and keeps it lit and fuelled; light, warmth and
   cooking work as in vanilla.
 - Lights are ordinary vanilla lamps in `entries` that take power from these generators: Lamp on Pillar

@@ -903,8 +903,31 @@ def _cover(w, x, y, z):
     return sorted(out, key=lambda t: (t[0].z, t[0].sprite))
 
 
+def shed_faults(w, x, y, z):
+    """None when (x, y, z) is not a generator shed: one ground-level square closed by walls, with a door. Else the list
+    of what stands too close to it; empty = a good shed.
+
+    Build 42 makes every closed roofed area a "building", merges it with a neighbour that shares a wall or corner,
+    and marks the whole building toxic while a generator runs in it. So all 8 squares round the shed must be free of
+    roofs, floors above and awnings, and no other wall may meet the shed's corners (fences may)."""
+    if z != 0 or _enclosed(w, x, y, z) != {(x, y)}:
+        return None
+    if not any(w.edge_kinds(side_edge(x, y, z, d)) & {"doorframe", "door"} for d in DIRS):
+        return None
+    out = []
+    for nx in (x - 1, x, x + 1):
+        for ny in (y - 1, y, y + 1):
+            if (nx, ny) != (x, y):
+                out += [f"{what} at {nx},{ny}: {o.sprite}" for o, what in _cover(w, nx, ny, z)[:1]]
+    for side, ex, ey in [("N", a, b) for a in (x - 1, x + 1) for b in (y, y + 1)] + \
+                        [("W", a, b) for a in (x, x + 1) for b in (y - 1, y + 1)]:
+        out += [f"wall at {ex},{ey}: {o.sprite}" for o, k in w.edges.get((side, ex, ey, z), ()) if k in ENCLOSING_EDGE][:1]
+    return out
+
+
 def rule_power(w):
-    """Generators and campfires belong in the layout's `power` section; generator pads must be open air."""
+    """Generators and campfires belong in the layout's `power` section; generator pads must be open air, or stand in
+    a 1x1 shed of their own (shed_faults)."""
     out = []
     gens, fires = section(w.layout)
     for o in w.objs:
@@ -946,12 +969,22 @@ def rule_power(w):
             if kind != "generators":
                 continue
             cover = _cover(w, g["x"], g["y"], g["z"])
+            faults = shed_faults(w, g["x"], g["y"], g["z"])
+            if faults is not None and all(o.z == g["z"] + 1 for o, _ in cover):      # its own low roof only
+                if faults:
+                    out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
+                                       f"{what}: its shed touches something ({'; '.join(faults[:3])}): the game joins "
+                                       "them into one building and the exhaust poisons all of it",
+                                       "move the shed: 1 free square on every side, diagonals too", src, "",
+                                       {"faults": faults}))
+                continue
             if cover:
                 o, why = cover[0]
                 out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
                                    f"{what} is not in the open air ({why}: {o.sprite}): its exhaust poisons the "
                                    "square (vanilla: only an exterior square vents it)",
-                                   "move the pad out from under the roof / deck / awning", src, "",
+                                   "move the pad out from under the roof / deck / awning, or give it a 1x1 shed "
+                                   "with a door, 1 free square from every building", src, "",
                                    {"cover": [c[0].sprite for c in cover]}))
             room = _enclosed(w, g["x"], g["y"], g["z"])
             if room is not None:
@@ -959,7 +992,8 @@ def rule_power(w):
                 out.append(Finding("power", "error", g["x"], g["y"], g["z"], sprite,
                                    f"{what} stands in a closed walled area of {len(room)} square(s) "
                                    f"({min(xs)},{min(ys)}..{max(xs)},{max(ys)}): the exhaust has nowhere to go",
-                                   "put the pad outside, or open a side (low fences are fine)", src, "",
+                                   "put the pad outside, open a side (low fences are fine), or use a 1x1 shed with a "
+                                   "door, 1 free square from every building", src, "",
                                    {"squares": len(room)}))
     return out
 

@@ -51,8 +51,8 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 
 | object | sprites | notes |
 |---|---|---|
-| Garage wall A `walls_garage_01_*` | 33 WallN, 32 WallW, 34 NW corner, 35 SE post | corner 34 = 33 + 32 |
-| Garage wall B `walls_garage_01_*` | 37 WallN, 36 WallW, 38 NW corner, 39 SE post; window 41 N / 40 W; door frame 43 N / 42 W | one family: walls + window + door frame match |
+| Garage wall A `walls_garage_01_*` | 33 WallN, 32 WallW, 34 NW corner, 35 SE post; window 41 N / 40 W; door frame 43 N / 42 W | brown; corner 34 = 33 + 32 |
+| Garage wall B `walls_garage_01_*` | 37 WallN, 36 WallW, 38 NW corner, 39 SE post; window 45 N / 44 W; door frame 47 N / 46 W | light grey; do not mix with the windows and door frames of A |
 | Commercial window wall `walls_commercial_02_*` | 1 WindowN, 0 WindowW | |
 | Tall fence `fencing_01_*` | 8, 9 WallN; 10, 11 WallW (TallHoppable) | blocks walking (climbable) |
 | Low wooden fence `walls_exterior_wooden_01_*` | 57 N, 56 W, 58 NW corner; 61 N, 60 W, 62 NW | vaultable (Hoppable) |
@@ -82,7 +82,7 @@ When you need something not listed: `catalog.py search <words>` -> `catalog.py v
 | American Flag Pole `street_decoration_01_*` | 24@+0,0 (base) + 16@+0,0,+1 (flag, one level up, same x,y) | both cells, always |
 | USA Flag banner `location_military_knox_01_*` | S 8@+0,0 9@+1,0 10@+2,0; E 13@+0,0 12@+0,1 11@+0,2 | wall object, 3 cells along a wall |
 | Stars n Stripes Flag `walls_decoration_01_*` | S 16 / E 17 | wall object, single |
-| Medical Sign `location_community_medical_01_*` | N 183 / E 54 / S 55 / W 182 | clinic entrance |
+| Medical Sign `location_community_medical_01_*` | N 183 / E 54 / S 55 / W 182 | blank light box, no cross or text. For a clinic entrance use the Blue Cross Sign: S 80@+0,0 81@+1,0; E 83@+0,0 82@+0,1 (street light flag: no generator power) |
 | Neon Open Sign `lighting_outdoor_01_*` | N 46 / E 43 / S 42 / W 47 | shops |
 | Police Sign `location_community_police_01_*` | S 16@+0,0 17@+1,0 18@+2,0; E 21@+0,0 20@+0,1 19@+0,2 | HQ / guard post |
 
