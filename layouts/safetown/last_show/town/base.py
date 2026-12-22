@@ -250,9 +250,9 @@ GATES = {   # closing line = WallN edge of row y over x1..x2
     "foot": dict(x=(8026, 8028), y=11792, kind="roller door, 3 wide", leaf="walls_garage_02 43-45 open / 35-37 closed"),
     "patrol": dict(x=(8028, 8031), y=11835, kind="red plank double gate, 4 wide", leaf="fixtures_doors_fences_01"),
 }
-# Mod 0.9.21 strips the container of every placed object, and these engine classes crash the server without one. Off =
-# the plain stand-in of APPLIANCES is placed; switch on once mod 0.9.22 is live. build_town.py --check watches it.
-SAFE_APPLIANCES = False
+# These engine classes crash the server without a container. Mod 0.9.22+ lets them keep it, locked; 0.9.21 strips it: for
+# that version switch this off, the plain stand-ins of APPLIANCES are placed then (build_town.py --check watches it).
+SAFE_APPLIANCES = True
 CRASH_TYPES = ("IsoCombinationWasherDryer", "IsoClothingWasher", "IsoClothingDryer", "IsoStackedWasherDryer", "IsoFireplace")
 APPLIANCES = {           # x, y: (appliance, facing, note), (stand-in without an IsoType, facing, note)
     (8017, 11805): (("appliances_laundry_01_1", "E", "the last old washer of A-1 Laundry (decor)"),

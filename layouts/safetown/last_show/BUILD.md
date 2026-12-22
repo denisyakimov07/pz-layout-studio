@@ -6,8 +6,8 @@ blankets; a car park for 20 cars across the road. "The concept" below is the fir
 Mod facts that bind the design (SafeTown 0.9.21): a crate square takes floors, walls and overlays only, the buyer square
 in front of it stays free; placed objects lose their containers, so stoves, fridges and shelves are decor; real cooking
 and light come only from `power` (campfires under open sky, generators under open sky or in a 1x1 shed); workers burn
-loose ground items. Mod 0.9.21 crashes on washers, dryers and wood stoves without a container: `SAFE_APPLIANCES` in
-`town/base.py` swaps them for plain furniture until 0.9.22 is live.
+loose ground items. The washer and the wood stoves need mod 0.9.22+, which lets them keep their container, locked (0.9.21
+crashes on them): `SAFE_APPLIANCES` in `town/base.py`, on since 0.9.22.
 
 ## Changes against the concept
 
@@ -170,7 +170,7 @@ Generators: each stands in its own shed of one square (`Town.shed`, table `T.GEN
 
 ### Washer and wood stoves
 
-Mod 0.9.21 strips containers, and washers, dryers and wood stoves (IsoFireplace) crash the server without one. All 8 are in `T.APPLIANCES` with a plain stand-in each; `T.SAFE_APPLIANCES = False` places the stand-ins. Set it to True once mod 0.9.22 is live. Place such objects only with `p.appliance(x, y)`; `--check` fails on any other while the switch is off.
+Washers, dryers and wood stoves (IsoFireplace) crash the server without a container. Mod 0.9.22+ lets them keep it, locked for players; 0.9.21 strips it. `T.SAFE_APPLIANCES = True` (now) places the real ones, so this layout needs mod 0.9.22 or later. All 8 are in `T.APPLIANCES` with a plain stand-in each; for mod 0.9.21 set the switch to False, which places the stand-ins. Place such objects only with `p.appliance(x, y)`; `--check` fails on any other while the switch is off.
 
 ### Mod anchors, signs, lamps, ground
 
