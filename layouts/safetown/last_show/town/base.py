@@ -995,7 +995,8 @@ def south_east(p):
             p.run_w(a, 11831, 11834, s, note="patrol gate pier", gaps=(11832,) if a in (8028, 8032) else ())
             if a in (8028, 8032):
                 p.wall(a, 11832, "W", s["doorW"], 0, "patrol gate, sentry niche", s, False)
-    p.pitched(8027, 11831, 8032, 11834, 1, "x", "moss", "stone", note="patrol gate roof")
+    for x in (8027, 8032):                                  # no roof over the lane: beside the lookout house the game would keep it
+        p.fill(x, 11831, x, 11834, TAR, z=1, note="patrol gate pier top")
     for x, n in zip(range(8028, 8032), (50, 51, 58, 59)):
         p.wall(x, 11835, "N", "fixtures_doors_fences_01_%d" % n, 0, "GATE LEAF patrol: double gate, closed", None, False, True)
     p.run_n(8020, 8026, 11835, s, note="yard wall S")
