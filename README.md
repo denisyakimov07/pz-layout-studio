@@ -103,6 +103,7 @@ trade points, clinic, garage, diner, bar, fire yard, an open-air cinema and a ca
 `BUILD.md` lists every room, shop, gate, guard post and generator shed; `PALETTE.md` the sprites and their traps.
 `town/` holds the parts (`base.py` ground, houses, signs, power; `shops_a.py`, `shops_b.py`, `service.py`, `social.py`
 interiors; `cars.py` drawn cars for the preview only). Deployment steps are in the mod repo (`docs/last-show.md`).
+It needs mod 0.9.22 or later: older versions crash on its washer and wood stoves (`SAFE_APPLIANCES` in `town/base.py`).
 
 ```powershell
 .venv\Scripts\python layouts\safetown\last_show\build_town.py --check   # writes last_show.json + the git-ignored preview, runs all checks
